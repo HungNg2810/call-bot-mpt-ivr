@@ -13,7 +13,7 @@
   --gate-f:#fff3d1; --gate-s:#c28f12; --step-f:#ffffff; --step-s:#8c9db6;
   --res-f:#e6f0fb; --res-s:#4f86c6; --fb-f:#fde7e5; --fb-s:#c0504d;
   --go-f:#e2f4e6; --go-s:#3f9a57; --term-f:#eceff3; --term-s:#7b8798;
-  --card:#ffffff; --card-s:#dfe4ec;
+  --card:#ffffff; --card-s:#dfe4ec; --acc:#1d6fd8;
   --font:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   color-scheme:light;
 }
@@ -22,7 +22,7 @@
   --gate-f:#3a3016; --gate-s:#d4a62f; --step-f:#1b222c; --step-s:#5c6b82;
   --res-f:#16283d; --res-s:#5f9be0; --fb-f:#3d1d1c; --fb-s:#e07a76;
   --go-f:#15321e; --go-s:#58b873; --term-f:#242b36; --term-s:#8b97a8;
-  --card:#1a2029; --card-s:#2c3542; color-scheme:dark;
+  --card:#1a2029; --card-s:#2c3542; --acc:#6fa8ff; color-scheme:dark;
 }
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .tg{display:inline-flex;border:1px solid var(--card-s);border-radius:999px;background:var(--card);padding:3px;flex:none}
@@ -34,6 +34,19 @@
 .tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
 .tabs button:focus-visible{outline:2px solid var(--res-s);outline-offset:2px}
 [hidden]{display:none!important}
+.sc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
+.sc button{font:500 13px var(--font);color:var(--ink);background:var(--bg);border:1px solid var(--card-s);border-radius:999px;padding:6px 13px;cursor:pointer}
+.sc button:hover{border-color:var(--acc)}
+.sc button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
+.sc button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.out{min-height:1.5em;margin:4px 2px 10px;font-size:14px;color:var(--muted)}
+svg [data-n],svg [data-e]{transition:opacity .25s}
+svg.dim [data-n],svg.dim [data-e]{opacity:.22}
+svg.dim .on{opacity:1}
+svg .on rect,svg .on polygon,svg .on ellipse{stroke:var(--acc);stroke-width:2.8}
+svg polyline.on{stroke:var(--acc);stroke-width:3}
+svg text.on{fill:var(--acc)}
+@media (prefers-reduced-motion:reduce){svg [data-n],svg [data-e]{transition:none}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.55}
 main{max-width:980px;margin:0 auto;padding:28px 16px 48px}
@@ -61,7 +74,7 @@ figcaption{color:var(--muted);font-size:14px;margin-top:8px;padding:0 4px}
 .edge{fill:none;stroke:var(--line);stroke-width:1.6;stroke-linejoin:round}
 .fbline{stroke:var(--fb-s);stroke-dasharray:5 4}
 .dot{fill:var(--line)}
-#ar path{fill:var(--line)}
+marker path{fill:var(--line)}
 .notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:18px}
 .note{background:var(--card);border:1px solid var(--card-s);border-radius:12px;padding:14px 16px}
 .note h2{font-size:15px;margin:0 0 8px}
@@ -89,115 +102,168 @@ figcaption{color:var(--muted);font-size:14px;margin-top:8px;padding:0 4px}
 <button type="button" role="tab" id="tab-tobe" data-p="tobe" aria-selected="false">To-Be: Voice Bot</button>
 </div>
 <figure id="p-asis" role="tabpanel" aria-labelledby="tab-asis">
-<svg viewBox="0 0 920 450" role="img" aria-label="Luồng As-Is: khách nghe lời chào và menu; bấm phím trong 15 giây thì chuyển máy theo phím; không bấm thì tính miss call LC.">
-<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<div class="sc" data-k="asis" role="group" aria-label="Tình huống As-Is"></div><p class="out" data-o="asis" aria-live="polite"></p>
+<svg id="svg-asis" viewBox="0 0 920 450" role="img" aria-label="Luồng As-Is: khách nghe lời chào và menu; bấm phím trong 15 giây thì chuyển máy theo phím; không bấm thì tính miss call LC.">
+<defs><marker id="arA" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<g data-n="as">
 <ellipse cx="450" cy="42" rx="92" ry="22" class="term"/>
 <text x="450" y="46.0" class="lbl" text-anchor="middle">Khách gọi hotline</text>
+</g>
+<g data-n="am">
 <rect x="215.0" y="96.0" width="470" height="56" rx="9" class="step"/>
 <text x="450" y="120.0" class="lbl" text-anchor="middle">IVR phát lời chào và menu</text>
 <text x="450" y="136.0" class="sub" text-anchor="middle">Phím 1 Tư vấn &amp; Đặt thuốc · 2 Tiêm chủng · 3 Xét nghiệm · 4 Góp ý</text>
+</g>
+<g data-n="ag">
 <polygon points="450,200.0 590.0,250 450,300.0 310.0,250" class="gate"/>
 <text x="450" y="246.0" class="lbl" text-anchor="middle">Khách có bấm phím?</text>
 <text x="450" y="262.0" class="sub" text-anchor="middle">trong 15 giây</text>
+</g>
+<g data-n="ak">
 <rect x="680.0" y="222.0" width="180" height="56" rx="9" class="res"/>
 <text x="770" y="246.0" class="lbl" text-anchor="middle">Chốt theo phím bấm</text>
 <text x="770" y="262.0" class="sub" text-anchor="middle">Phím 1, 2, 3 hoặc 4</text>
+</g>
+<g data-n="ago">
 <rect x="670.0" y="370.0" width="200" height="60" rx="9" class="go"/>
 <text x="770" y="396.0" class="lbl" text-anchor="middle">Chuyển máy theo phím</text>
 <text x="770" y="412.0" class="sub" text-anchor="middle">Phím 1, 2, 3, 4</text>
+</g>
+<g data-n="amiss">
 <rect x="300.0" y="368.0" width="300" height="64" rx="9" class="fb"/>
 <text x="450" y="396.0" class="lbl" text-anchor="middle">Kết thúc: tính miss call LC</text>
 <text x="450" y="412.0" class="sub" text-anchor="middle">hết lời chào mà khách chưa bấm</text>
-<polyline points="450,64 450,96" class="edge" marker-end="url(#ar)"/>
-<polyline points="450,152 450,200" class="edge" marker-end="url(#ar)"/>
-<polyline points="590,250 680,250" class="edge" marker-end="url(#ar)"/>
-<text x="615" y="242" class="yn" text-anchor="middle">Có</text>
-<polyline points="450,300 450,368" class="edge" marker-end="url(#ar)"/>
-<text x="472" y="336" class="yn no" text-anchor="middle">Không</text>
-<polyline points="770,278 770,370" class="edge" marker-end="url(#ar)"/>
+</g>
+<polyline points="450,64 450,96" class="edge" marker-end="url(#arA)" data-e="a1"/>
+<polyline points="450,152 450,200" class="edge" marker-end="url(#arA)" data-e="a2"/>
+<polyline points="590,250 680,250" class="edge" marker-end="url(#arA)" data-e="ayes"/>
+<text x="615" y="242" class="yn" text-anchor="middle" data-e="ayes">Có</text>
+<polyline points="450,300 450,368" class="edge" marker-end="url(#arA)" data-e="ano"/>
+<text x="472" y="336" class="yn no" text-anchor="middle" data-e="ano">Không</text>
+<polyline points="770,278 770,370" class="edge" marker-end="url(#arA)" data-e="ago_e"/>
 </svg>
 <figcaption>Luồng hiện tại của tổng đài bấm phím. Khách không bấm phím sau khi hết lời chào 15 giây thì tính miss call LC.</figcaption>
 </figure>
 <figure id="p-tobe" role="tabpanel" aria-labelledby="tab-tobe" hidden>
 
-<svg viewBox="0 0 920 1340" role="img" aria-label="Luồng IVR: bấm phím thì chốt theo phím; im lặng thì fallback về nhánh 1; nói mà bot chưa hiểu thì IVR nhắc lại một lần, vẫn chưa hiểu thì fallback về nhánh 1.">
-<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<div class="sc" data-k="tobe" role="group" aria-label="Tình huống To-Be"></div><p class="out" data-o="tobe" aria-live="polite"></p>
+<svg id="svg-tobe" viewBox="0 0 920 1340" role="img" aria-label="Luồng IVR: bấm phím thì chốt theo phím; im lặng thì fallback về nhánh 1; nói mà bot chưa hiểu thì IVR nhắc lại một lần, vẫn chưa hiểu thì fallback về nhánh 1.">
+<defs><marker id="arT" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<g data-n="start">
 <ellipse cx="450" cy="42" rx="92" ry="22" class="term"/>
 <text x="450" y="46.0" class="lbl" text-anchor="middle">Khách gọi hotline</text>
+</g>
+<g data-n="menu">
 <rect x="215.0" y="96.0" width="470" height="56" rx="9" class="step"/>
 <text x="450" y="120.0" class="lbl" text-anchor="middle">IVR phát lời chào và menu</text>
 <text x="450" y="136.0" class="sub" text-anchor="middle">Phím 1 Tư vấn &amp; Đặt thuốc · 2 Tiêm chủng · 3 Xét nghiệm · 4 Góp ý</text>
+</g>
+<g data-n="r1">
 <rect x="300.0" y="184.0" width="300" height="44" rx="9" class="step"/>
 <text x="450" y="210.0" class="lbl" text-anchor="middle">Khách phản hồi lượt 1</text>
+</g>
+<g data-n="gk1">
 <polygon points="450,266.0 590.0,316 450,366.0 310.0,316" class="gate"/>
 <text x="450" y="320.0" class="lbl" text-anchor="middle">Khách có bấm phím?</text>
+</g>
+<g data-n="gs">
 <polygon points="450,406.0 590.0,456 450,506.0 310.0,456" class="gate"/>
 <text x="450" y="460.0" class="lbl" text-anchor="middle">Khách có nói?</text>
+</g>
+<g data-n="gu1">
 <polygon points="450,546.0 590.0,596 450,646.0 310.0,596" class="gate"/>
 <text x="450" y="592.0" class="lbl" text-anchor="middle">Bot hiểu ý khách?</text>
 <text x="450" y="608.0" class="sub" text-anchor="middle">độ tin cậy từ 0,9 trở lên</text>
+</g>
+<g data-n="rep">
 <rect x="300.0" y="680.0" width="300" height="52" rx="9" class="step"/>
 <text x="450" y="710.0" class="lbl" text-anchor="middle">IVR nhắc lại (lượt 2)</text>
+</g>
+<g data-n="r2">
 <rect x="300.0" y="764.0" width="300" height="44" rx="9" class="step"/>
 <text x="450" y="790.0" class="lbl" text-anchor="middle">Khách phản hồi lượt 2</text>
+</g>
+<g data-n="gk2">
 <polygon points="450,846.0 590.0,896 450,946.0 310.0,896" class="gate"/>
 <text x="450" y="900.0" class="lbl" text-anchor="middle">Khách có bấm phím?</text>
+</g>
+<g data-n="gu2">
 <polygon points="450,986.0 590.0,1036 450,1086.0 310.0,1036" class="gate"/>
 <text x="450" y="1032.0" class="lbl" text-anchor="middle">Bot hiểu ý khách?</text>
 <text x="450" y="1048.0" class="sub" text-anchor="middle">độ tin cậy từ 0,9 trở lên</text>
+</g>
+<g data-n="unrec">
 <rect x="300.0" y="1154.0" width="300" height="52" rx="9" class="res"/>
 <text x="450" y="1184.0" class="lbl" text-anchor="middle">Chốt: Không nhận diện được</text>
+</g>
+<g data-n="k1">
 <rect x="680.0" y="288.0" width="180" height="56" rx="9" class="res"/>
 <text x="770" y="312.0" class="lbl" text-anchor="middle">Chốt theo phím bấm</text>
 <text x="770" y="328.0" class="sub" text-anchor="middle">Phím 1, 2, 3 hoặc 4</text>
+</g>
+<g data-n="i1">
 <rect x="680.0" y="568.0" width="180" height="56" rx="9" class="res"/>
 <text x="770" y="600.0" class="lbl" text-anchor="middle">Chốt intent lượt 1</text>
+</g>
+<g data-n="k2">
 <rect x="680.0" y="868.0" width="180" height="56" rx="9" class="res"/>
 <text x="770" y="892.0" class="lbl" text-anchor="middle">Chốt theo phím bấm</text>
 <text x="770" y="908.0" class="sub" text-anchor="middle">Phím 1, 2, 3 hoặc 4</text>
+</g>
+<g data-n="i2">
 <rect x="680.0" y="1008.0" width="180" height="56" rx="9" class="res"/>
 <text x="770" y="1040.0" class="lbl" text-anchor="middle">Chốt intent lượt 2</text>
+</g>
+<g data-n="sil">
 <rect x="40.0" y="426.0" width="180" height="60" rx="9" class="res"/>
 <text x="130" y="452.0" class="lbl" text-anchor="middle">Chốt: Khách hàng</text>
 <text x="130" y="468.0" class="lbl" text-anchor="middle">không tương tác</text>
+</g>
+<g data-n="fb">
 <rect x="40.0" y="1150.0" width="180" height="60" rx="9" class="fb"/>
 <text x="130" y="1176.0" class="lbl" text-anchor="middle">Chuyển máy về nhánh 1</text>
 <text x="130" y="1192.0" class="sub" text-anchor="middle">Tư vấn &amp; Đặt thuốc</text>
+</g>
+<g data-n="go">
 <rect x="670.0" y="1260.0" width="200" height="60" rx="9" class="go"/>
 <text x="770" y="1286.0" class="lbl" text-anchor="middle">Chuyển máy theo intent</text>
 <text x="770" y="1302.0" class="sub" text-anchor="middle">Phím 1, 2, 3, 4</text>
-<polyline points="450,64 450,96" class="edge" marker-end="url(#ar)"/>
-<polyline points="450,152 450,184" class="edge" marker-end="url(#ar)"/>
-<polyline points="450,228 450,266" class="edge" marker-end="url(#ar)"/>
-<polyline points="450,366 450,406" class="edge" marker-end="url(#ar)"/>
-<polyline points="450,506 450,546" class="edge" marker-end="url(#ar)"/>
-<polyline points="450,646 450,680" class="edge" marker-end="url(#ar)"/>
-<polyline points="450,732 450,764" class="edge" marker-end="url(#ar)"/>
-<polyline points="450,808 450,846" class="edge" marker-end="url(#ar)"/>
-<polyline points="450,946 450,986" class="edge" marker-end="url(#ar)"/>
-<polyline points="450,1086 450,1154" class="edge" marker-end="url(#ar)"/>
-<polyline points="590,316 680,316" class="edge" marker-end="url(#ar)"/>
-<text x="615" y="308" class="yn" text-anchor="middle">Có</text>
-<polyline points="590,596 680,596" class="edge" marker-end="url(#ar)"/>
-<text x="615" y="588" class="yn" text-anchor="middle">Có</text>
-<polyline points="590,896 680,896" class="edge" marker-end="url(#ar)"/>
-<text x="615" y="888" class="yn" text-anchor="middle">Có</text>
-<polyline points="590,1036 680,1036" class="edge" marker-end="url(#ar)"/>
-<text x="615" y="1028" class="yn" text-anchor="middle">Có</text>
-<text x="472" y="382" class="yn no" text-anchor="middle">Không</text>
-<text x="472" y="662" class="yn no" text-anchor="middle">Không</text>
-<text x="472" y="962" class="yn no" text-anchor="middle">Không</text>
-<text x="472" y="1102" class="yn no" text-anchor="middle">Không</text>
-<text x="472" y="522" class="yn" text-anchor="middle">Có</text>
-<polyline points="310,456 220,456" class="edge" marker-end="url(#ar)"/>
-<text x="285" y="448" class="yn no" text-anchor="middle">Không</text>
-<polyline points="130,486 130,1150" class="edge fbline" marker-end="url(#ar)"/>
-<polyline points="300,1180 220,1180" class="edge fbline" marker-end="url(#ar)"/>
-<polyline points="860,316 890,316" class="edge"/>
-<polyline points="860,596 890,596" class="edge"/>
-<polyline points="860,896 890,896" class="edge"/>
-<polyline points="860,1036 890,1036" class="edge"/>
-<polyline points="890,316 890,1290 870,1290" class="edge" marker-end="url(#ar)"/>
+</g>
+<polyline points="450,64 450,96" class="edge" marker-end="url(#arT)" data-e="e1"/>
+<polyline points="450,152 450,184" class="edge" marker-end="url(#arT)" data-e="e2"/>
+<polyline points="450,228 450,266" class="edge" marker-end="url(#arT)" data-e="e3"/>
+<polyline points="450,366 450,406" class="edge" marker-end="url(#arT)" data-e="e4"/>
+<polyline points="450,506 450,546" class="edge" marker-end="url(#arT)" data-e="e5"/>
+<polyline points="450,646 450,680" class="edge" marker-end="url(#arT)" data-e="e6"/>
+<polyline points="450,732 450,764" class="edge" marker-end="url(#arT)" data-e="e7"/>
+<polyline points="450,808 450,846" class="edge" marker-end="url(#arT)" data-e="e8"/>
+<polyline points="450,946 450,986" class="edge" marker-end="url(#arT)" data-e="e9"/>
+<polyline points="450,1086 450,1154" class="edge" marker-end="url(#arT)" data-e="e10"/>
+<polyline points="590,316 680,316" class="edge" marker-end="url(#arT)" data-e="ek1"/>
+<text x="615" y="308" class="yn" text-anchor="middle" data-e="ek1">Có</text>
+<polyline points="590,596 680,596" class="edge" marker-end="url(#arT)" data-e="ei1"/>
+<text x="615" y="588" class="yn" text-anchor="middle" data-e="ei1">Có</text>
+<polyline points="590,896 680,896" class="edge" marker-end="url(#arT)" data-e="ek2"/>
+<text x="615" y="888" class="yn" text-anchor="middle" data-e="ek2">Có</text>
+<polyline points="590,1036 680,1036" class="edge" marker-end="url(#arT)" data-e="ei2"/>
+<text x="615" y="1028" class="yn" text-anchor="middle" data-e="ei2">Có</text>
+<text x="472" y="382" class="yn no" text-anchor="middle" data-e="e4">Không</text>
+<text x="472" y="662" class="yn no" text-anchor="middle" data-e="e6">Không</text>
+<text x="472" y="962" class="yn no" text-anchor="middle" data-e="e9">Không</text>
+<text x="472" y="1102" class="yn no" text-anchor="middle" data-e="e10">Không</text>
+<text x="472" y="522" class="yn" text-anchor="middle" data-e="e5">Có</text>
+<polyline points="310,456 220,456" class="edge" marker-end="url(#arT)" data-e="esil"/>
+<text x="285" y="448" class="yn no" text-anchor="middle" data-e="esil">Không</text>
+<polyline points="130,486 130,1150" class="edge fbline" marker-end="url(#arT)" data-e="esf"/>
+<polyline points="300,1180 220,1180" class="edge fbline" marker-end="url(#arT)" data-e="euf"/>
+<polyline points="860,316 890,316" class="edge" data-e="bk1"/>
+<polyline points="860,596 890,596" class="edge" data-e="bi1"/>
+<polyline points="860,896 890,896" class="edge" data-e="bk2"/>
+<polyline points="860,1036 890,1036" class="edge" data-e="bi2"/>
+<polyline points="890,316 890,596" class="edge" data-e="bb1"/>
+<polyline points="890,596 890,896" class="edge" data-e="bb2"/>
+<polyline points="890,896 890,1036" class="edge" data-e="bb3"/>
+<polyline points="890,1036 890,1290 870,1290" class="edge" marker-end="url(#arT)" data-e="bb4"/>
 <circle cx="890" cy="596" r="3.5" class="dot"/>
 <circle cx="890" cy="896" r="3.5" class="dot"/>
 <circle cx="890" cy="1036" r="3.5" class="dot"/>
@@ -207,6 +273,7 @@ figcaption{color:var(--muted);font-size:14px;margin-top:8px;padding:0 4px}
 </main>
 <script>
 (function(){
+var SC={"asis": [{"n": "Bấm phím", "seq": ["as", "a1", "am", "a2", "ag", "ayes", "ak", "ago_e", "ago"], "out": "Khách bấm phím trong 15 giây, chốt theo phím và chuyển máy theo phím."}, {"n": "Không bấm phím", "seq": ["as", "a1", "am", "a2", "ag", "ano", "amiss"], "out": "Hết lời chào 15 giây mà khách chưa bấm: tính miss call LC."}], "tobe": [{"n": "Bấm phím ngay", "seq": ["start", "e1", "menu", "e2", "r1", "e3", "gk1", "ek1", "k1", "bk1", "bb1", "bb2", "bb3", "bb4", "go"], "out": "Khách bấm phím ở lượt 1, lấy theo phím và chuyển máy theo phím."}, {"n": "Im lặng", "seq": ["start", "e1", "menu", "e2", "r1", "e3", "gk1", "e4", "gs", "esil", "sil", "esf", "fb"], "out": "Khách không bấm, không nói: chốt \"Khách hàng không tương tác\", chuyển máy về nhánh 1."}, {"n": "Nói, bot hiểu ngay", "seq": ["start", "e1", "menu", "e2", "r1", "e3", "gk1", "e4", "gs", "e5", "gu1", "ei1", "i1", "bi1", "bb2", "bb3", "bb4", "go"], "out": "Bot hiểu ở lượt 1 (độ tin cậy từ 0,9), chuyển máy theo intent."}, {"n": "Nói chưa rõ, nhắc lại rồi hiểu", "seq": ["start", "e1", "menu", "e2", "r1", "e3", "gk1", "e4", "gs", "e5", "gu1", "e6", "rep", "e7", "r2", "e8", "gk2", "e9", "gu2", "ei2", "i2", "bi2", "bb4", "go"], "out": "Lượt 1 độ tin cậy dưới 0,9 nên IVR nhắc lại. Lượt 2 bot hiểu, chuyển máy theo intent."}, {"n": "Nói chưa rõ cả hai lượt", "seq": ["start", "e1", "menu", "e2", "r1", "e3", "gk1", "e4", "gs", "e5", "gu1", "e6", "rep", "e7", "r2", "e8", "gk2", "e9", "gu2", "e10", "unrec", "euf", "fb"], "out": "Lượt 2 bot vẫn chưa hiểu: chốt \"Không nhận diện được\", chuyển máy về nhánh 1."}, {"n": "Bấm phím ở lượt 2", "seq": ["start", "e1", "menu", "e2", "r1", "e3", "gk1", "e4", "gs", "e5", "gu1", "e6", "rep", "e7", "r2", "e8", "gk2", "ek2", "k2", "bk2", "bb3", "bb4", "go"], "out": "Sau khi IVR nhắc lại, khách bấm phím ở lượt 2: lấy theo phím, chuyển máy theo phím."}]};
 var r=document.documentElement,bs=document.querySelectorAll('.tg button');
 function set(t){r.setAttribute('data-theme',t);bs.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.t===t?'true':'false')});}
 var t='light';try{var v=localStorage.getItem('ivr-theme');if(v==='dark'||v==='light')t=v;}catch(e){}
@@ -216,6 +283,31 @@ var tabs=document.querySelectorAll('.tabs button');
 function show(p){tabs.forEach(function(b){b.setAttribute('aria-selected',b.dataset.p===p?'true':'false')});['asis','tobe'].forEach(function(k){document.getElementById('p-'+k).hidden=(k!==p);});try{history.replaceState(null,'','#'+p);}catch(e){}}
 tabs.forEach(function(b){b.addEventListener('click',function(){show(b.dataset.p);});});
 var h=(location.hash||'').slice(1);if(h==='tobe')show('tobe');
+var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+var timers={};
+function clear(k){(timers[k]||[]).forEach(clearTimeout);timers[k]=[];var sv=document.getElementById('svg-'+k);sv.classList.remove('dim');sv.querySelectorAll('.on').forEach(function(n){n.classList.remove('on');});}
+function mark(sv,id){sv.querySelectorAll('[data-n="'+id+'"],[data-e="'+id+'"]').forEach(function(n){n.classList.add('on');});}
+function play(k,i){
+  clear(k);var sv=document.getElementById('svg-'+k),out=document.querySelector('[data-o="'+k+'"]'),it=SC[k][i];
+  sv.classList.add('dim');out.textContent='';
+  it.seq.forEach(function(id,j){
+    if(calm){mark(sv,id);return;}
+    timers[k].push(setTimeout(function(){mark(sv,id);},j*260));
+  });
+  var done=function(){out.textContent=it.out;};
+  if(calm)done();else timers[k].push(setTimeout(done,it.seq.length*260));
+}
+Object.keys(SC).forEach(function(k){
+  var box=document.querySelector('.sc[data-k="'+k+'"]'),out=document.querySelector('[data-o="'+k+'"]');
+  out.textContent='Chọn một tình huống để xem cuộc gọi đi qua những bước nào.';
+  var all=document.createElement('button');all.type='button';all.textContent='Toàn bộ luồng';all.setAttribute('aria-pressed','true');box.appendChild(all);
+  var btns=[all];
+  all.addEventListener('click',function(){clear(k);btns.forEach(function(b){b.setAttribute('aria-pressed',b===all?'true':'false');});out.textContent='Chọn một tình huống để xem cuộc gọi đi qua những bước nào.';});
+  SC[k].forEach(function(it,i){
+    var b=document.createElement('button');b.type='button';b.textContent=it.n;b.setAttribute('aria-pressed','false');box.appendChild(b);btns.push(b);
+    b.addEventListener('click',function(){btns.forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});play(k,i);});
+  });
+});
 })();
 </script>
 </body>
