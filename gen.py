@@ -143,7 +143,7 @@ figcaption{{color:var(--muted);font-size:14px;margin-top:8px;padding:0 4px}}
 <body>
 <main>
 <div class="top"><div><h1>Luồng IVR của Callbot</h1>
-<p class="lead">Hotline Long Châu 1800 6928 trước đây khách phải bấm phím để chọn nhánh. Giờ khách có thể nói số hoặc từ khóa như "1", "thuốc", bot nghe rồi chuyển máy đúng nhánh. Trang này vẽ đường đi của một cuộc gọi, từ lúc khách gọi vào tới lúc chuyển máy. Dashboard Callbot dùng 20 metric để đo bot chạy tốt tới đâu và so với bấm phím cũ.</p></div>
+<p class="lead">Hotline Long Châu 1800 6928 trước đây khách tự bấm phím để chọn nhánh. Giờ khách có thể nói số hoặc từ khóa như "1", "thuốc", bot nghe rồi chuyển máy đúng nhánh. Khách vẫn bấm phím được, vừa bấm vừa nói thì lấy theo phím. Trang này vẽ đường đi của một cuộc gọi, từ lúc khách gọi vào tới lúc chuyển máy. Dashboard Callbot dùng 20 metric để đo bot chạy tốt tới đâu và so với bấm phím cũ.</p></div>
 <div class="tg" role="group" aria-label="Giao diện"><button type="button" data-t="light" aria-pressed="true">Sáng</button><button type="button" data-t="dark" aria-pressed="false">Tối</button></div></div>
 <figure>
 <svg viewBox="0 0 920 1340" role="img" aria-label="Luồng IVR: bấm phím thì chốt theo phím; im lặng thì fallback về nhánh 1; nói mà bot chưa hiểu thì IVR nhắc lại một lần, vẫn chưa hiểu thì fallback về nhánh 1.">
