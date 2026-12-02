@@ -27,7 +27,7 @@ L=lambda t:(t,'lbl'); S=lambda t:(t,'sub')
 cx=450; LX=130; RX=770
 # nodes
 ell(cx,42,92,22,[L('Khách gọi hotline')])
-rect(cx,124,300,56,[L('IVR phát lời chào và menu'),S('Phím 1 Thuốc · 2 Vaccine · 3 Lab · 4 CSKH')])
+rect(cx,124,470,56,[L('IVR phát lời chào và menu'),S('Phím 1 Tư vấn & Đặt thuốc · 2 Tiêm chủng · 3 Xét nghiệm · 4 Góp ý')])
 rect(cx,206,300,44,[L('Khách phản hồi lượt 1')])
 diamond(cx,316,280,100,[L('Khách có bấm phím?')])
 diamond(cx,456,280,100,[L('Khách có nói?')])
@@ -42,7 +42,7 @@ rect(RX,596,180,56,[L('Chốt intent lượt 1')],'res')
 rect(RX,896,180,56,[L('Chốt theo phím bấm'),S('Phím 1, 2, 3 hoặc 4')],'res')
 rect(RX,1036,180,56,[L('Chốt intent lượt 2')],'res')
 rect(LX,456,180,60,[L('Chốt: Khách hàng'),L('không tương tác')],'res')
-rect(LX,1180,180,60,[L('Chuyển máy về nhánh 1'),S('fallback (Thuốc)')],'fb')
+rect(LX,1180,180,60,[L('Chuyển máy về nhánh 1'),S('Tư vấn & Đặt thuốc')],'fb')
 rect(RX,1290,200,60,[L('Chuyển máy theo intent'),S('Phím 1, 2, 3, 4')],'go')
 # spine edges
 line([(cx,64),(cx,96)]); line([(cx,152),(cx,184)]); line([(cx,228),(cx,266)])
@@ -143,14 +143,14 @@ figcaption{{color:var(--muted);font-size:14px;margin-top:8px;padding:0 4px}}
 <body>
 <main>
 <div class="top"><div><h1>Luồng IVR của Callbot</h1>
-<p class="lead">Khách gọi vào hotline và nghe menu. Bot chốt khách cần nhánh nào để chuyển máy; không chốt được thì chuyển về nhánh 1.</p></div>
+<p class="lead">Hotline Long Châu 1800 6928 trước đây khách phải bấm phím để chọn nhánh. Giờ khách có thể nói số hoặc từ khóa như "1", "thuốc", bot nghe rồi chuyển máy đúng nhánh. Trang này vẽ đường đi của một cuộc gọi, từ lúc khách gọi vào tới lúc chuyển máy. Dashboard Callbot dùng 20 metric để đo bot chạy tốt tới đâu và so với bấm phím cũ.</p></div>
 <div class="tg" role="group" aria-label="Giao diện"><button type="button" data-t="light" aria-pressed="true">Sáng</button><button type="button" data-t="dark" aria-pressed="false">Tối</button></div></div>
 <figure>
 <svg viewBox="0 0 920 1340" role="img" aria-label="Luồng IVR: bấm phím thì chốt theo phím; im lặng thì fallback về nhánh 1; nói mà bot chưa hiểu thì IVR nhắc lại một lần, vẫn chưa hiểu thì fallback về nhánh 1.">
 <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>
 {svg}
 </svg>
-<figcaption>Nét đứt đỏ là đường chuyển về nhánh 1 (Thuốc).</figcaption>
+<figcaption>Nét đứt đỏ là đường chuyển về nhánh 1 (Tư vấn & Đặt thuốc).</figcaption>
 </figure>
 </main>
 {JS}</body>

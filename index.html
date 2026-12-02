@@ -63,16 +63,16 @@ figcaption{color:var(--muted);font-size:14px;margin-top:8px;padding:0 4px}
 <body>
 <main>
 <div class="top"><div><h1>Luồng IVR của Callbot</h1>
-<p class="lead">Khách gọi vào hotline và nghe menu. Bot chốt khách cần nhánh nào để chuyển máy; không chốt được thì chuyển về nhánh 1.</p></div>
+<p class="lead">Hotline Long Châu 1800 6928 trước đây khách phải bấm phím để chọn nhánh. Giờ khách có thể nói số hoặc từ khóa như "1", "thuốc", bot nghe rồi chuyển máy đúng nhánh. Trang này vẽ đường đi của một cuộc gọi, từ lúc khách gọi vào tới lúc chuyển máy. Dashboard Callbot dùng 20 metric để đo bot chạy tốt tới đâu và so với bấm phím cũ.</p></div>
 <div class="tg" role="group" aria-label="Giao diện"><button type="button" data-t="light" aria-pressed="true">Sáng</button><button type="button" data-t="dark" aria-pressed="false">Tối</button></div></div>
 <figure>
 <svg viewBox="0 0 920 1340" role="img" aria-label="Luồng IVR: bấm phím thì chốt theo phím; im lặng thì fallback về nhánh 1; nói mà bot chưa hiểu thì IVR nhắc lại một lần, vẫn chưa hiểu thì fallback về nhánh 1.">
 <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>
 <ellipse cx="450" cy="42" rx="92" ry="22" class="term"/>
 <text x="450" y="46.0" class="lbl" text-anchor="middle">Khách gọi hotline</text>
-<rect x="300.0" y="96.0" width="300" height="56" rx="9" class="step"/>
+<rect x="215.0" y="96.0" width="470" height="56" rx="9" class="step"/>
 <text x="450" y="120.0" class="lbl" text-anchor="middle">IVR phát lời chào và menu</text>
-<text x="450" y="136.0" class="sub" text-anchor="middle">Phím 1 Thuốc · 2 Vaccine · 3 Lab · 4 CSKH</text>
+<text x="450" y="136.0" class="sub" text-anchor="middle">Phím 1 Tư vấn &amp; Đặt thuốc · 2 Tiêm chủng · 3 Xét nghiệm · 4 Góp ý</text>
 <rect x="300.0" y="184.0" width="300" height="44" rx="9" class="step"/>
 <text x="450" y="210.0" class="lbl" text-anchor="middle">Khách phản hồi lượt 1</text>
 <polygon points="450,266.0 590.0,316 450,366.0 310.0,316" class="gate"/>
@@ -108,7 +108,7 @@ figcaption{color:var(--muted);font-size:14px;margin-top:8px;padding:0 4px}
 <text x="130" y="468.0" class="lbl" text-anchor="middle">không tương tác</text>
 <rect x="40.0" y="1150.0" width="180" height="60" rx="9" class="fb"/>
 <text x="130" y="1176.0" class="lbl" text-anchor="middle">Chuyển máy về nhánh 1</text>
-<text x="130" y="1192.0" class="sub" text-anchor="middle">fallback (Thuốc)</text>
+<text x="130" y="1192.0" class="sub" text-anchor="middle">Tư vấn &amp; Đặt thuốc</text>
 <rect x="670.0" y="1260.0" width="200" height="60" rx="9" class="go"/>
 <text x="770" y="1286.0" class="lbl" text-anchor="middle">Chuyển máy theo intent</text>
 <text x="770" y="1302.0" class="sub" text-anchor="middle">Phím 1, 2, 3, 4</text>
@@ -148,7 +148,7 @@ figcaption{color:var(--muted);font-size:14px;margin-top:8px;padding:0 4px}
 <circle cx="890" cy="896" r="3.5" class="dot"/>
 <circle cx="890" cy="1036" r="3.5" class="dot"/>
 </svg>
-<figcaption>Nét đứt đỏ là đường chuyển về nhánh 1 (Thuốc).</figcaption>
+<figcaption>Nét đứt đỏ là đường chuyển về nhánh 1 (Tư vấn & Đặt thuốc).</figcaption>
 </figure>
 </main>
 <script>
