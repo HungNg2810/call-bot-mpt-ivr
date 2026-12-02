@@ -68,6 +68,18 @@ line([(890,316),(890,1290),(RX+100,1290)])
 for y in (596,896,1036):
     out.append(f'<circle cx="890" cy="{y}" r="3.5" class="dot"/>')
 svg='\n'.join(out)
+out=[]
+ell(cx,42,92,22,[L('Khách gọi hotline')])
+rect(cx,124,470,56,[L('IVR phát lời chào và menu'),S('Phím 1 Tư vấn & Đặt thuốc · 2 Tiêm chủng · 3 Xét nghiệm · 4 Góp ý')])
+diamond(cx,250,280,100,[L('Khách có bấm phím?'),S('trong 15 giây')])
+rect(RX,250,180,56,[L('Chốt theo phím bấm'),S('Phím 1, 2, 3 hoặc 4')],'res')
+rect(RX,400,200,60,[L('Chuyển máy theo phím'),S('Phím 1, 2, 3, 4')],'go')
+rect(cx,400,300,64,[L('Kết thúc: tính miss call LC'),S('hết lời chào mà khách chưa bấm')],'fb')
+line([(cx,64),(cx,96)]); line([(cx,152),(cx,200)])
+line([(cx+140,250),(RX-90,250)]); lab(cx+165,242,'Có')
+line([(cx,300),(cx,368)]); lab(cx+22,336,'Không','yn no')
+line([(RX,278),(RX,370)])
+svg_asis='\n'.join(out)
 JS = r'''<script>
 (function(){
 var r=document.documentElement,bs=document.querySelectorAll('.tg button');
@@ -75,6 +87,10 @@ function set(t){r.setAttribute('data-theme',t);bs.forEach(function(b){b.setAttri
 var t='light';try{var v=localStorage.getItem('ivr-theme');if(v==='dark'||v==='light')t=v;}catch(e){}
 set(t);
 bs.forEach(function(b){b.addEventListener('click',function(){set(b.dataset.t);try{localStorage.setItem('ivr-theme',b.dataset.t);}catch(e){}});});
+var tabs=document.querySelectorAll('.tabs button');
+function show(p){tabs.forEach(function(b){b.setAttribute('aria-selected',b.dataset.p===p?'true':'false')});['asis','tobe'].forEach(function(k){document.getElementById('p-'+k).hidden=(k!==p);});try{history.replaceState(null,'','#'+p);}catch(e){}}
+tabs.forEach(function(b){b.addEventListener('click',function(){show(b.dataset.p);});});
+var h=(location.hash||'').slice(1);if(h==='tobe')show('tobe');
 })();
 </script>
 '''
@@ -109,6 +125,11 @@ doc=f'''<!DOCTYPE html>
 .tg button{{font:600 13px var(--font);color:var(--muted);background:none;border:0;border-radius:999px;padding:6px 14px;cursor:pointer}}
 .tg button[aria-pressed="true"]{{background:var(--ink);color:var(--bg)}}
 .tg button:focus-visible{{outline:2px solid var(--res-s);outline-offset:2px}}
+.tabs{{display:inline-flex;border:1px solid var(--card-s);border-radius:999px;background:var(--card);padding:3px;margin:0 0 14px}}
+.tabs button{{font:600 13px var(--font);color:var(--muted);background:none;border:0;border-radius:999px;padding:7px 16px;cursor:pointer}}
+.tabs button[aria-selected="true"]{{background:var(--ink);color:var(--bg)}}
+.tabs button:focus-visible{{outline:2px solid var(--res-s);outline-offset:2px}}
+[hidden]{{display:none!important}}
 *{{box-sizing:border-box}}
 body{{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.55}}
 main{{max-width:980px;margin:0 auto;padding:28px 16px 48px}}
@@ -145,7 +166,19 @@ figcaption{{color:var(--muted);font-size:14px;margin-top:8px;padding:0 4px}}
 <div class="top"><div><h1>Luồng IVR của Callbot</h1>
 <p class="lead">Hotline Long Châu 1800 6928 trước đây khách tự bấm phím để chọn nhánh. Giờ khách có thể nói số hoặc từ khóa như "1", "thuốc", bot nghe rồi chuyển máy đúng nhánh. Khách vẫn bấm phím được, vừa bấm vừa nói thì lấy theo phím. Trang này vẽ đường đi của một cuộc gọi, từ lúc khách gọi vào tới lúc chuyển máy. Dashboard Callbot dùng 20 metric để đo bot chạy tốt tới đâu và so với bấm phím cũ.</p></div>
 <div class="tg" role="group" aria-label="Giao diện"><button type="button" data-t="light" aria-pressed="true">Sáng</button><button type="button" data-t="dark" aria-pressed="false">Tối</button></div></div>
-<figure>
+<div class="tabs" role="tablist" aria-label="Luồng">
+<button type="button" role="tab" id="tab-asis" data-p="asis" aria-selected="true">As-Is: khách tự bấm phím</button>
+<button type="button" role="tab" id="tab-tobe" data-p="tobe" aria-selected="false">To-Be: Voice Bot</button>
+</div>
+<figure id="p-asis" role="tabpanel" aria-labelledby="tab-asis">
+<svg viewBox="0 0 920 450" role="img" aria-label="Luồng As-Is: khách nghe lời chào và menu; bấm phím trong 15 giây thì chuyển máy theo phím; không bấm thì tính miss call LC.">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>
+{svg_asis}
+</svg>
+<figcaption>Luồng hiện tại của tổng đài bấm phím. Khách không bấm phím sau khi hết lời chào 15 giây thì tính miss call LC.</figcaption>
+</figure>
+<figure id="p-tobe" role="tabpanel" aria-labelledby="tab-tobe" hidden>
+
 <svg viewBox="0 0 920 1340" role="img" aria-label="Luồng IVR: bấm phím thì chốt theo phím; im lặng thì fallback về nhánh 1; nói mà bot chưa hiểu thì IVR nhắc lại một lần, vẫn chưa hiểu thì fallback về nhánh 1.">
 <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>
 {svg}
