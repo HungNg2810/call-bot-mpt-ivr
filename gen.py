@@ -143,14 +143,14 @@ figcaption{{color:var(--muted);font-size:14px;margin-top:8px;padding:0 4px}}
 <body>
 <main>
 <div class="top"><div><h1>Luồng IVR của Callbot</h1>
-<p class="lead">Khách gọi hotline, nghe menu, rồi bấm phím hoặc nói. Hình thoi là chỗ bot phải chọn nhánh; nhánh Có và Không ghi trên mũi tên.</p></div>
+<p class="lead">Khách gọi vào hotline và nghe menu. Bot chốt khách cần nhánh nào để chuyển máy; không chốt được thì chuyển về nhánh 1.</p></div>
 <div class="tg" role="group" aria-label="Giao diện"><button type="button" data-t="light" aria-pressed="true">Sáng</button><button type="button" data-t="dark" aria-pressed="false">Tối</button></div></div>
 <figure>
 <svg viewBox="0 0 920 1340" role="img" aria-label="Luồng IVR: bấm phím thì chốt theo phím; im lặng thì fallback về nhánh 1; nói mà bot chưa hiểu thì IVR nhắc lại một lần, vẫn chưa hiểu thì fallback về nhánh 1.">
 <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>
 {svg}
 </svg>
-<figcaption>Nét đứt đỏ là đường fallback về nhánh 1 (Thuốc). Nhánh xanh lá là cuộc gọi được chuyển máy theo phím hoặc theo intent bot đã chốt.</figcaption>
+<figcaption>Nét đứt đỏ là đường chuyển về nhánh 1 (Thuốc).</figcaption>
 </figure>
 </main>
 {JS}</body>
