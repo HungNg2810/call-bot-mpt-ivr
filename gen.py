@@ -134,7 +134,9 @@ doc=f'''<!DOCTYPE html>
 body{{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.55}}
 main{{max-width:980px;margin:0 auto;padding:28px 16px 48px}}
 h1{{font-size:26px;margin:0 0 6px;text-wrap:balance}}
-.lead{{color:var(--muted);margin:0 0 20px;max-width:65ch}}
+.intro{{margin:0 0 22px;max-width:78ch}}
+.intro p{{margin:0 0 8px;color:var(--ink)}}
+.intro strong{{font-weight:600}}
 figure{{margin:0;background:var(--card);border:1px solid var(--card-s);border-radius:14px;padding:12px;overflow-x:auto}}
 svg{{display:block;margin:0 auto;max-width:100%;height:auto;min-width:640px}}
 figcaption{{color:var(--muted);font-size:14px;margin-top:8px;padding:0 4px}}
@@ -164,7 +166,11 @@ figcaption{{color:var(--muted);font-size:14px;margin-top:8px;padding:0 4px}}
 <body>
 <main>
 <div class="top"><div><h1>Luồng IVR của Callbot</h1>
-<p class="lead">Hotline Long Châu 1800 6928 trước đây khách tự bấm phím để chọn nhánh. Giờ khách có thể nói số hoặc từ khóa như "1", "thuốc", bot nghe rồi chuyển máy đúng nhánh. Khách vẫn bấm phím được, vừa bấm vừa nói thì lấy theo phím. Trang này vẽ đường đi của một cuộc gọi, từ lúc khách gọi vào tới lúc chuyển máy. Dashboard Callbot dùng 20 metric để đo bot chạy tốt tới đâu và so với bấm phím cũ.</p></div>
+<div class="intro">
+<p><strong>Bối cảnh.</strong> Hotline Long Châu 1800 6928 dùng tổng đài bấm phím: khách bấm 1, 2, 3, 4 theo menu cố định để chọn nhánh. Cách này bất tiện, nhất là với khách lớn tuổi khó bấm phím.</p>
+<p><strong>CR LCR25-1771.</strong> Khách vẫn nghe kịch bản IVR, sau đó nói số hoặc từ khóa ("1", "thuốc") thay vì bấm phím. Luồng bấm phím vẫn chạy song song trong thời gian triển khai. Lộ trình gồm pilot nội bộ, pilot mở rộng khung giờ 11h đến 12h, rồi golive 100% tổng đài sau khi BOD phê duyệt.</p>
+<p><strong>Dashboard Callbot.</strong> BU cần số liệu để biết Voice Bot hoạt động hiệu quả tới đâu và có tốt hơn luồng bấm phím không. Dashboard đo 20 metric trên toàn hành trình cuộc gọi, làm cơ sở nghiệm thu.</p>
+</div></div>
 <div class="tg" role="group" aria-label="Giao diện"><button type="button" data-t="light" aria-pressed="true">Sáng</button><button type="button" data-t="dark" aria-pressed="false">Tối</button></div></div>
 <div class="tabs" role="tablist" aria-label="Luồng">
 <button type="button" role="tab" id="tab-asis" data-p="asis" aria-selected="true">As-Is: khách tự bấm phím</button>
