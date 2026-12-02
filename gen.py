@@ -87,19 +87,6 @@ doc=f'''<!DOCTYPE html>
   --font:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   color-scheme:light;
 }}
-@media (prefers-color-scheme:dark){{:root:not([data-theme="light"]){{
-  --bg:#12161c; --ink:#e7ebf1; --muted:#a3adbb; --line:#8795a9;
-  --gate-f:#3a3016; --gate-s:#d4a62f; --step-f:#1b222c; --step-s:#5c6b82;
-  --res-f:#16283d; --res-s:#5f9be0; --fb-f:#3d1d1c; --fb-s:#e07a76;
-  --go-f:#15321e; --go-s:#58b873; --term-f:#242b36; --term-s:#8b97a8;
-  --card:#1a2029; --card-s:#2c3542; color-scheme:dark;}}}}
-:root[data-theme="dark"]{{
-  --bg:#12161c; --ink:#e7ebf1; --muted:#a3adbb; --line:#8795a9;
-  --gate-f:#3a3016; --gate-s:#d4a62f; --step-f:#1b222c; --step-s:#5c6b82;
-  --res-f:#16283d; --res-s:#5f9be0; --fb-f:#3d1d1c; --fb-s:#e07a76;
-  --go-f:#15321e; --go-s:#58b873; --term-f:#242b36; --term-s:#8b97a8;
-  --card:#1a2029; --card-s:#2c3542; color-scheme:dark;
-}}
 *{{box-sizing:border-box}}
 body{{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.55}}
 main{{max-width:980px;margin:0 auto;padding:28px 16px 48px}}
