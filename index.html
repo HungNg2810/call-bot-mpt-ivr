@@ -17,6 +17,18 @@
   --font:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   color-scheme:light;
 }
+:root[data-theme="dark"]{
+  --bg:#12161c; --ink:#e7ebf1; --muted:#a3adbb; --line:#8795a9;
+  --gate-f:#3a3016; --gate-s:#d4a62f; --step-f:#1b222c; --step-s:#5c6b82;
+  --res-f:#16283d; --res-s:#5f9be0; --fb-f:#3d1d1c; --fb-s:#e07a76;
+  --go-f:#15321e; --go-s:#58b873; --term-f:#242b36; --term-s:#8b97a8;
+  --card:#1a2029; --card-s:#2c3542; color-scheme:dark;
+}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.tg{display:inline-flex;border:1px solid var(--card-s);border-radius:999px;background:var(--card);padding:3px;flex:none}
+.tg button{font:600 13px var(--font);color:var(--muted);background:none;border:0;border-radius:999px;padding:6px 14px;cursor:pointer}
+.tg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.tg button:focus-visible{outline:2px solid var(--res-s);outline-offset:2px}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.55}
 main{max-width:980px;margin:0 auto;padding:28px 16px 48px}
@@ -50,8 +62,9 @@ figcaption{color:var(--muted);font-size:14px;margin-top:8px;padding:0 4px}
 </head>
 <body>
 <main>
-<h1>Luồng IVR của Callbot</h1>
-<p class="lead">Khách gọi hotline, nghe menu, rồi bấm phím hoặc nói. Hình thoi là chỗ bot phải chọn nhánh; nhánh Có và Không ghi trên mũi tên.</p>
+<div class="top"><div><h1>Luồng IVR của Callbot</h1>
+<p class="lead">Khách gọi hotline, nghe menu, rồi bấm phím hoặc nói. Hình thoi là chỗ bot phải chọn nhánh; nhánh Có và Không ghi trên mũi tên.</p></div>
+<div class="tg" role="group" aria-label="Giao diện"><button type="button" data-t="light" aria-pressed="true">Sáng</button><button type="button" data-t="dark" aria-pressed="false">Tối</button></div></div>
 <figure>
 <svg viewBox="0 0 920 1340" role="img" aria-label="Luồng IVR: bấm phím thì chốt theo phím; im lặng thì fallback về nhánh 1; nói mà bot chưa hiểu thì IVR nhắc lại một lần, vẫn chưa hiểu thì fallback về nhánh 1.">
 <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>
@@ -138,5 +151,14 @@ figcaption{color:var(--muted);font-size:14px;margin-top:8px;padding:0 4px}
 <figcaption>Nét đứt đỏ là đường fallback về nhánh 1 (Thuốc). Nhánh xanh lá là cuộc gọi được chuyển máy theo phím hoặc theo intent bot đã chốt.</figcaption>
 </figure>
 </main>
+<script>
+(function(){
+var r=document.documentElement,bs=document.querySelectorAll('.tg button');
+function set(t){r.setAttribute('data-theme',t);bs.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.t===t?'true':'false')});}
+var t='light';try{var v=localStorage.getItem('ivr-theme');if(v==='dark'||v==='light')t=v;}catch(e){}
+set(t);
+bs.forEach(function(b){b.addEventListener('click',function(){set(b.dataset.t);try{localStorage.setItem('ivr-theme',b.dataset.t);}catch(e){}});});
+})();
+</script>
 </body>
 </html>
