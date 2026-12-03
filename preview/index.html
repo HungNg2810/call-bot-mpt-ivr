@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Luồng cuộc gọi Callbot · Bản duyệt</title>
+<style>
+:root{color-scheme:light;--ink:#172438;--muted:#465970;--line:#d9e2ed;--accent:#075a68;--pale:#e5f4f3;--paper:#fff;--canvas:#f4f7fb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--ink);font:15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{width:min(1240px,calc(100% - 48px));margin:auto;padding:26px 0 40px}
+a{color:var(--accent);text-underline-offset:3px}
+button,summary{cursor:pointer}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #128491;outline-offset:3px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.brand{font-weight:750}.top nav{display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+header{margin:24px 0 18px}
+h1{font-size:clamp(30px,4.1vw,48px);line-height:1.1;letter-spacing:-.035em;margin:0 0 10px}
+h2{font-size:16px;margin:0 0 8px}
+header p,.muted{color:var(--muted);margin:0}
+.workbench{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+.card{border:1px solid var(--line);border-radius:16px;background:var(--paper);min-width:0}
+.viewer{padding:14px}
+.toolrow,.shift{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.toolrow{justify-content:space-between;gap:12px}
+.shift button,.expand,.action{border:1px solid var(--line);background:var(--paper);border-radius:9px;padding:8px 11px;font-weight:650}
+.shift button[aria-pressed=true]{background:var(--pale);border-color:#84babb;color:#064b57}
+.frames{margin-top:12px;border:1px solid var(--line);border-radius:11px;overflow:hidden}
+iframe{display:block;width:100%;border:0;height:clamp(590px,78vh,880px)}
+[hidden]{display:none!important}
+.cases{padding:16px}
+.case-list{display:grid;gap:6px}
+.case-list button{display:flex;align-items:center;gap:8px;text-align:left;border:1px solid transparent;background:var(--canvas);border-radius:8px;padding:8px 11px;min-height:40px}
+.case-list button[aria-pressed=true]{border-color:#84babb;background:var(--pale);font-weight:650;color:#064b57}
+.result{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.result p{margin:0 0 10px}
+.result h2{font-size:20px;line-height:1.28}
+details{margin-top:12px}
+summary{font-weight:650;color:var(--accent)}
+ol{padding-left:22px;margin:8px 0 10px}
+.foot{margin:14px 0 0;font-size:13px}
+body.expanded{overflow:hidden}
+.viewer.is-expanded{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;border-radius:0}
+.viewer.is-expanded .frames{flex:1;min-height:0}
+.viewer.is-expanded iframe{height:100%}
+@media(max-width:930px){.workbench{grid-template-columns:1fr}.cases{grid-row:1}.case-list{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}}
+@media(max-width:520px){main{width:calc(100% - 24px);padding-top:14px}.shift button{font-size:13px}.viewer,.cases{padding:10px}iframe{height:620px}}
+</style>
+</head>
+<body>
+<main id="tobe">
+<div class="top">
+<span class="brand">Callbot · Bản duyệt To-Be</span>
+<nav aria-label="Điều hướng"><a href="../#asis">As-Is</a><a href="../#guide">User Guide</a></nav>
+</div>
+<header>
+<h1>Luồng cuộc gọi Callbot</h1>
+<p>Chọn khung giờ và tình huống để xem IVR hỏi lại, chuyển máy hoặc kết thúc cuộc gọi như thế nào.</p>
+</header>
+<div class="workbench">
+<section class="card viewer" id="viewer" aria-label="Sơ đồ To-Be">
+<div class="toolrow">
+<div class="shift" role="group" aria-label="Khung giờ theo giờ Việt Nam">
+<button type="button" data-shift="day" aria-controls="frame-day" aria-pressed="true">Ngày · 08:00–22:00</button>
+<button type="button" data-shift="night" aria-controls="frame-night" aria-pressed="false">Đêm · 22:00–08:00</button>
+</div>
+<button type="button" class="expand" id="expand" aria-pressed="false">Phóng to sơ đồ</button>
+</div>
+<div class="frames">
+<iframe id="frame-day" title="Sơ đồ Callbot ban ngày" src="../archify/callbot-archify-ngay.html?theme=light#view=chon-ngay" allowfullscreen></iframe>
+<iframe id="frame-night" title="Sơ đồ Callbot ban đêm" src="../archify/callbot-archify-dem.html?theme=light#view=chon-ngay" allowfullscreen hidden></iframe>
+</div>
+<p class="muted foot">08:00 vào luồng ngày. 22:00 vào luồng đêm. Giờ Việt Nam.</p>
+</section>
+<aside class="card cases" aria-label="Tình huống gọi thử">
+<h2>Tình huống</h2>
+<div class="case-list" role="group" aria-label="Chọn tình huống">
+<button type="button" aria-pressed="true">Bấm 2 hoặc nói “hai”</button>
+<button type="button" aria-pressed="false">Chọn 1, 3 hoặc 4</button>
+<button type="button" aria-pressed="false">Im lặng ở lượt đầu</button>
+<button type="button" aria-pressed="false">Bấm 9 rồi chọn 2</button>
+<button type="button" aria-pressed="false">Bấm 9 rồi im lặng</button>
+</div>
+<div class="result" aria-live="polite" aria-atomic="true">
+<h2 id="outcome">Chuyển đến Vaccine</h2>
+<p id="explanation">IVR nhận lựa chọn 2 ở lượt đầu và chuyển đến nhóm Vaccine.</p>
+</div>
+<details id="test">
+<summary>Xem cách gọi thử</summary>
+<ol>
+<li id="test-input"></li>
+<li id="test-evidence"></li>
+<li id="test-check"></li>
+</ol>
+<a id="guide-link" href="../#guide-day-speech">Mở phần đối soát trong User Guide</a>
+</details>
+</aside>
+</div>
+</main>
+<script>
+const cases = [
+  {
+    input: 'Gọi hotline trong ca đã chọn. Thử bấm 2 và nói “hai” ở hai cuộc riêng.',
+    day: ['Chuyển đến Vaccine','IVR nhận lựa chọn 2 ở lượt đầu và chuyển đến nhóm Vaccine.','Tìm cuộc test trong export. Đối chiếu Key 1, Transcript 1 và Line.','chon-ngay','day-speech'],
+    night: ['Chuyển đến bác sĩ tiêm chủng','IVR phát thông báo rồi chuyển đến nhóm bác sĩ tiêm chủng.','Đối chiếu trạng thái và nhóm nhận cuộc gọi trong call log.','chon-ngay','night']
+  },
+  {
+    input: 'Gọi hotline trong ca đã chọn. Thử phím 1, 3 và 4 ở ba cuộc riêng.',
+    day: ['Chuyển theo lựa chọn','Phím 1 chuyển Thuốc, phím 3 chuyển Lab, phím 4 chuyển CSKH.','Đối chiếu Key 1 và Line của từng cuộc trong export.','chon-ngay','day-key'],
+    night: ['Thông báo rồi kết thúc','IVR phát thông báo về các nhóm dịch vụ ban ngày và kết thúc cuộc gọi.','Đối chiếu trạng thái “Các nhóm dịch vụ ban ngày” trong call log.','dich-vu-ban-ngay','night']
+  },
+  {
+    input: 'Gọi hotline rồi giữ máy, không nói hay bấm. Chờ IVR tự xử lý.',
+    day: ['Chuyển về Thuốc','IVR ghi Silence ở lượt đầu rồi chuyển về Thuốc ngay.','Kiểm Intent 1 và Line trong export.','im-lang-ngay','day-silence'],
+    night: ['Kết thúc ngay','IVR ghi Im lặng ở lượt đầu và kết thúc cuộc gọi.','Kiểm trạng thái Im lặng trong call log và xác nhận IVR kết thúc.','im-lang-ngay','night']
+  },
+  {
+    input: 'Bấm 9 ở lượt đầu. Sau khi IVR hỏi lại, bấm 2.',
+    day: ['Hỏi lại rồi chuyển Vaccine','IVR hỏi lại một lần. Ở lượt 2, lựa chọn 2 chuyển cuộc gọi đến Vaccine.','Kiểm Key 1, Key 2, Nhắc lại và Line trong export.','hoi-lai-dung','day-retry'],
+    night: ['Hỏi lại rồi chuyển bác sĩ tiêm chủng','IVR hỏi lại một lần, phát thông báo rồi chuyển đến nhóm bác sĩ tiêm chủng sau khi nhận lựa chọn 2.','Kiểm nhóm nhận cuộc gọi. Dùng bằng chứng nghe được hoặc call log để xác nhận bước hỏi lại.','hoi-lai-dung','night']
+  },
+  {
+    input: 'Bấm 9 ở lượt đầu. Sau lời nhắc, giữ máy và im lặng cho đến khi IVR tự xử lý.',
+    day: ['Hỏi lại rồi chuyển về Thuốc','IVR ghi Unrecognized ở lượt 1 và Silence ở lượt 2, rồi chuyển về Thuốc.','Kiểm Intent 1, Intent 2 và Line. Trạng thái cuối Silence thuộc lượt 2.','hoi-lai-sai','day-fallback'],
+    night: ['Hỏi lại rồi kết thúc','IVR ghi Im lặng ở lượt 2, phát thông báo rồi kết thúc cuộc gọi.','Kiểm trạng thái Im lặng trong call log. Dùng bằng chứng nghe được để xác nhận bước hỏi lại.','hoi-lai-sai','night']
+  }
+];
+let shift='day', selected=0;
+const get=id=>document.getElementById(id);
+const shiftButtons=[...document.querySelectorAll('[data-shift]')];
+const caseButtons=[...document.querySelectorAll('.case-list button')];
+const frames={day:get('frame-day'),night:get('frame-night')};
+const viewer=get('viewer'), expand=get('expand');
+const background=[...document.querySelectorAll('.top,header,.cases')];
+function selectChapter(){
+  const view=cases[selected][shift][3];
+  const frame=frames[shift];
+  const chapter=frame.contentDocument?.querySelector('[data-guided-view-id="'+view+'"]');
+  if(chapter && chapter.getAttribute('aria-pressed')!=='true')chapter.click();
+}
+function render(){
+  const item=cases[selected], [title, explanation, check, , guide]=item[shift];
+  get('outcome').textContent=title;
+  get('explanation').textContent=explanation;
+  get('test-input').textContent=item.input;
+  get('test-evidence').textContent='Ghi giờ gọi, lựa chọn theo lượt và kết quả nghe được. Lấy mã cuộc gọi để đối chiếu.';
+  get('test-check').textContent=check;
+  get('guide-link').href='../#guide-'+guide;
+  shiftButtons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.shift===shift)));
+  caseButtons.forEach((button,index)=>button.setAttribute('aria-pressed',String(index===selected)));
+  Object.entries(frames).forEach(([key,frame])=>frame.hidden=key!==shift);
+  selectChapter();
+}
+function setExpanded(active){
+  document.body.classList.toggle('expanded',active);
+  viewer.classList.toggle('is-expanded',active);
+  expand.setAttribute('aria-pressed',String(active));
+  expand.textContent=active?'Thu nhỏ · Esc':'Phóng to sơ đồ';
+  background.forEach(element=>element.inert=active);
+  if(active){viewer.setAttribute('role','dialog');viewer.setAttribute('aria-modal','true');}
+  else{viewer.removeAttribute('role');viewer.removeAttribute('aria-modal');}
+  expand.focus({preventScroll:true});
+}
+function onEscape(event){
+  if(event.key==='Escape'&&viewer.classList.contains('is-expanded')){
+    event.preventDefault();event.stopPropagation();setExpanded(false);
+  }
+}
+shiftButtons.forEach(button=>button.addEventListener('click',()=>{shift=button.dataset.shift;render();}));
+caseButtons.forEach((button,index)=>button.addEventListener('click',()=>{selected=index;render();}));
+Object.values(frames).forEach(frame=>frame.addEventListener('load',()=>{
+  frame.contentDocument?.addEventListener('keydown',onEscape,true);
+  if(frame===frames[shift])selectChapter();
+}));
+expand.addEventListener('click',()=>setExpanded(!viewer.classList.contains('is-expanded')));
+document.addEventListener('keydown',onEscape);
+render();
+</script>
+</body>
+</html>
