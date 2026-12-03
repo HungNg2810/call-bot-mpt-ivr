@@ -99,9 +99,9 @@ marker path{fill:var(--line)}
 <body>
 <main>
 <div class="top"><div><h1>Luồng IVR của Callbot</h1>
-<p class="lead">Một cuộc gọi vào hotline Long Châu 1800 6928 đi qua những bước nào khi khách bấm phím (As-Is) và khi có Voice Bot (To-Be). Hai luồng khác nhau ở bốn tình huống:</p>
+<p class="lead">Hotline Long Châu 1800 6928 đang sử dụng IVR bấm phím. IVR Giọng nói đang chuẩn bị triển khai. Khách có thể nói số lựa chọn hoặc bấm phím ngay khi lời chào đang phát.</p>
 <div class="cmp"><table>
-<thead><tr><th>Tình huống</th><th>As-Is</th><th>To-Be ban ngày</th></tr></thead>
+<thead><tr><th>Tình huống</th><th>IVR bấm phím</th><th>IVR Giọng nói (ban ngày)</th></tr></thead>
 <tbody>
 <tr><td>Khách bấm phím</td><td>Chuyển máy theo phím.</td><td>Phím 1–4 chuyển theo lựa chọn. Phím khác ở lượt đầu dẫn tới bước hỏi lại.</td></tr>
 <tr><td>Khách im lặng lượt 1</td><td>Hết lời chào 15 giây mà chưa bấm thì tính miss call LC.</td><td>Ghi Silence và chuyển về Thuốc ngay.</td></tr>
@@ -110,8 +110,8 @@ marker path{fill:var(--line)}
 </tbody></table></div></div>
 <div class="tg" role="group" aria-label="Giao diện"><button type="button" data-t="light" aria-pressed="true">Sáng</button><button type="button" data-t="dark" aria-pressed="false">Tối</button></div></div>
 <div class="tabs" role="tablist" aria-label="Luồng">
-<button type="button" role="tab" id="tab-asis" data-p="asis" aria-controls="p-asis" aria-selected="true">As-Is: khách tự bấm phím</button>
-<button type="button" role="tab" id="tab-tobe" data-p="tobe" aria-controls="p-tobe" aria-selected="false" tabindex="-1">To-Be: Voice Bot</button>
+<button type="button" role="tab" id="tab-asis" data-p="asis" aria-controls="p-asis" aria-selected="true">As-Is · IVR bấm phím</button>
+<button type="button" role="tab" id="tab-tobe" data-p="tobe" aria-controls="p-tobe" aria-selected="false" tabindex="-1">To-Be · IVR Giọng nói</button>
 </div>
 <figure id="p-asis" role="tabpanel" aria-labelledby="tab-asis">
 <div class="sc" data-k="asis" role="group" aria-label="Tình huống As-Is"></div><p class="out" data-o="asis" aria-live="polite"></p>
