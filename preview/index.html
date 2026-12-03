@@ -92,8 +92,8 @@ body.expanded{overflow:hidden}
 <button type="button" class="expand" id="expand" aria-pressed="false">Phóng to</button>
 </div>
 <div class="frames">
-<iframe id="frame-day" title="Sơ đồ Callbot ban ngày" src="../archify/callbot-archify-ngay.html?theme=light&amp;embed=1#view=chon-ngay" allowfullscreen></iframe>
-<iframe id="frame-night" title="Sơ đồ Callbot ban đêm" src="../archify/callbot-archify-dem.html?theme=light&amp;embed=1#view=chon-ngay" allowfullscreen hidden></iframe>
+<iframe id="frame-day" title="Sơ đồ Callbot ban ngày" src="../archify/callbot-archify-ngay.html?theme=light&amp;embed=1" allowfullscreen></iframe>
+<iframe id="frame-night" title="Sơ đồ Callbot ban đêm" src="../archify/callbot-archify-dem.html?theme=light&amp;embed=1" allowfullscreen hidden></iframe>
 </div>
 </section>
 </main>
@@ -134,9 +134,13 @@ const viewer=get('viewer'), expand=get('expand');
 const background=[...document.querySelectorAll('.top,header,.shift,.workspace')];
 function selectChapter(){
   const view=cases[selected][shift][3];
-  const frame=frames[shift];
-  const chapter=frame.contentDocument?.querySelector('[data-guided-view-id="'+view+'"]');
-  if(chapter && chapter.getAttribute('aria-pressed')!=='true')chapter.click();
+  const archify=frames[shift].contentWindow?.Archify;
+  if(!archify?.guidedViews || !archify.view)return;
+  if(archify.guidedViews.active()!==view){
+    archify.guidedViews.activate(view,{updateUrl:false});
+    archify.guidedViews.settleHandoff('overview');
+  }
+  archify.view.reset({automatic:true});
 }
 function render(){
   const item=cases[selected], [title, explanation, check, , guide]=item[shift];
