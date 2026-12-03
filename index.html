@@ -3,293 +3,698 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Luồng IVR Callbot</title>
+<title>Luồng tổng đài 1800 6928 · IVR bấm phím &amp; IVR Giọng nói</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  /* layout: một cột đọc, sơ đồ dọc ở giữa, ghi chú bên dưới */
-  --bg:#f6f7f9; --ink:#1b2330; --muted:#5a6678; --line:#66758b;
-  --gate-f:#fff3d1; --gate-s:#c28f12; --step-f:#ffffff; --step-s:#8c9db6;
-  --res-f:#e6f0fb; --res-s:#4f86c6; --fb-f:#fde7e5; --fb-s:#c0504d;
-  --go-f:#e2f4e6; --go-s:#3f9a57; --term-f:#eceff3; --term-s:#7b8798;
-  --card:#ffffff; --card-s:#dfe4ec; --acc:#1d6fd8;
+  --bg:#f4f7fb;
+  --surface:#ffffff;
+  --surface-2:#f8fafd;
+  --border:#e2e8f0;
+  --border-strong:#cbd5e1;
+  --ink:#0f172a;
+  --muted:#475569;
+  --subtle:#64748b;
+  --brand:#1250dc;
+  --brand-soft:#edf3ff;
+  --brand-border:#bfd3ff;
+  --green:#15803d;
+  --green-soft:#ecfdf3;
+  --green-border:#86efac;
+  --amber:#b45309;
+  --amber-soft:#fffbeb;
+  --amber-border:#fcd34d;
+  --rose:#be123c;
+  --rose-soft:#fff1f2;
+  --rose-border:#fda4af;
+  --slate-soft:#f1f5f9;
+  --slate-border:#cbd5e1;
+  --lane-bg:#f8fafc;
+  --lane-border:#cbd5e1;
+  --edge:#94a3b8;
+  --shadow:0 1px 2px rgba(15,23,42,.05),0 8px 24px rgba(15,23,42,.04);
   --font:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   color-scheme:light;
 }
 :root[data-theme="dark"]{
-  --bg:#12161c; --ink:#e7ebf1; --muted:#a3adbb; --line:#8795a9;
-  --gate-f:#3a3016; --gate-s:#d4a62f; --step-f:#1b222c; --step-s:#5c6b82;
-  --res-f:#16283d; --res-s:#5f9be0; --fb-f:#3d1d1c; --fb-s:#e07a76;
-  --go-f:#15321e; --go-s:#58b873; --term-f:#242b36; --term-s:#8b97a8;
-  --card:#1a2029; --card-s:#2c3542; --acc:#6fa8ff; color-scheme:dark;
+  --bg:#0b1120;
+  --surface:#111827;
+  --surface-2:#162033;
+  --border:#1f2937;
+  --border-strong:#334155;
+  --ink:#f1f5f9;
+  --muted:#cbd5e1;
+  --subtle:#94a3b8;
+  --brand:#60a5fa;
+  --brand-soft:#172554;
+  --brand-border:#1d4ed8;
+  --green:#4ade80;
+  --green-soft:#052e16;
+  --green-border:#166534;
+  --amber:#fbbf24;
+  --amber-soft:#451a03;
+  --amber-border:#92400e;
+  --rose:#fb7185;
+  --rose-soft:#4c0519;
+  --rose-border:#9f1239;
+  --slate-soft:#1e293b;
+  --slate-border:#475569;
+  --lane-bg:#0f172a;
+  --lane-border:#334155;
+  --edge:#64748b;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+  color-scheme:dark;
 }
-.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.tg{display:inline-flex;border:1px solid var(--card-s);border-radius:999px;background:var(--card);padding:3px;flex:none}
-.tg button{font:600 13px var(--font);color:var(--muted);background:none;border:0;border-radius:999px;padding:6px 14px;cursor:pointer}
-.tg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
-.tg button:focus-visible{outline:2px solid var(--res-s);outline-offset:2px}
-.tabs{display:inline-flex;border:1px solid var(--card-s);border-radius:999px;background:var(--card);padding:3px;margin:0 0 14px}
-.tabs button{font:600 13px var(--font);color:var(--muted);background:none;border:0;border-radius:999px;padding:7px 16px;cursor:pointer}
-.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
-.tabs button:focus-visible{outline:2px solid var(--res-s);outline-offset:2px}
-[hidden]{display:none!important}
-.sc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
-.sc button{font:500 13px var(--font);color:var(--ink);background:var(--bg);border:1px solid var(--card-s);border-radius:999px;padding:6px 13px;cursor:pointer}
-.sc button:hover{border-color:var(--acc)}
-.sc button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
-.sc button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.out{min-height:1.5em;margin:4px 2px 10px;font-size:14px;color:var(--muted)}
-svg [data-n],svg [data-e]{transition:opacity .25s}
-svg.dim [data-n],svg.dim [data-e]{opacity:.22}
-svg.dim .on{opacity:1}
-svg .on rect,svg .on polygon,svg .on ellipse{stroke:var(--acc);stroke-width:2.8}
-svg polyline.on{stroke:var(--acc);stroke-width:3}
-svg text.on{fill:var(--acc)}
-@media (prefers-reduced-motion:reduce){svg [data-n],svg [data-e]{transition:none}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.55}
-main{max-width:980px;margin:0 auto;padding:28px 16px 48px}
-h1{font-size:26px;margin:0 0 6px;text-wrap:balance}
-.lead{margin:0 0 12px;max-width:78ch}
-.cmp{background:var(--card);border:1px solid var(--card-s);border-radius:12px;overflow-x:auto;margin:0 0 22px}
-.cmp table{border-collapse:collapse;width:100%;font-size:14px}
-.cmp th,.cmp td{text-align:left;vertical-align:top;padding:10px 14px;border-bottom:1px solid var(--card-s)}
-.cmp tr:last-child td{border-bottom:0}
-.cmp th{font-weight:600;color:var(--muted);font-size:13px}
-.cmp td:first-child{font-weight:600;white-space:nowrap}
-figure{margin:0;background:var(--card);border:1px solid var(--card-s);border-radius:14px;padding:12px;overflow-x:auto}
-svg{display:block;margin:0 auto;max-width:100%;height:auto;min-width:640px}
-figcaption{color:var(--muted);font-size:14px;margin-top:8px;padding:0 4px}
-.step{fill:var(--step-f);stroke:var(--step-s);stroke-width:1.4}
-.gate{fill:var(--gate-f);stroke:var(--gate-s);stroke-width:1.6}
-.res{fill:var(--res-f);stroke:var(--res-s);stroke-width:1.4}
-.fb{fill:var(--fb-f);stroke:var(--fb-s);stroke-width:1.6}
-.go{fill:var(--go-f);stroke:var(--go-s);stroke-width:1.8}
-.term{fill:var(--term-f);stroke:var(--term-s);stroke-width:1.4}
-.lbl{font:600 13px var(--font);fill:var(--ink)}
-.sub{font:400 11px var(--font);fill:var(--muted)}
-.yn{font:700 12px var(--font);fill:var(--go-s)}
-.yn.no{fill:var(--fb-s)}
-.edge{fill:none;stroke:var(--line);stroke-width:1.6;stroke-linejoin:round}
-marker path{fill:var(--line)}
-.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:18px}
-.note{background:var(--card);border:1px solid var(--card-s);border-radius:12px;padding:14px 16px}
-.note h2{font-size:15px;margin:0 0 8px}
-.note ul{margin:0;padding-left:18px}
-.note li{margin:4px 0;font-size:14px}
-.note.ask{border-left:4px solid var(--fb-s)}
-.note.src{border-left:4px solid var(--res-s)}
-.tabs{flex-wrap:wrap}
-.archify-panel{margin-top:12px}
-.archify-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
-.archify-toolbar .sc{margin:0}
-.archify-actions button{font:600 13px var(--font);color:var(--ink);background:var(--card);border:1px solid var(--card-s);border-radius:9px;padding:7px 12px;cursor:pointer}
-.archify-actions button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.archify-panel iframe{display:block;width:100%;height:clamp(700px, 88vh, 960px);margin:12px 0;border:1px solid var(--card-s);border-radius:14px;background:var(--card)}
-.diagram-expanded{overflow:hidden}
-#archify-viewer.is-expanded{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;padding:12px;background:var(--bg)}
-.is-expanded .archify-panel{display:flex;min-height:0;flex:1}
-.is-expanded .archify-panel iframe{height:auto;min-width:0;flex:1;margin:0}
-.shift-note{color:var(--muted);font-size:14px;margin:8px 4px 0}
-.is-expanded .shift-note{display:none}
-@media(max-width:560px){.top{flex-wrap:wrap;margin-bottom:12px}}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 20px 64px}
+
+/* Top bar / Hero */
+.hero{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:20px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--brand);background:var(--brand-soft);border:1px solid var(--brand-border);padding:4px 10px;border-radius:999px;margin-bottom:10px}
+.eyebrow-dot{width:7px;height:7px;border-radius:50%;background:var(--brand)}
+h1{font-size:26px;line-height:1.25;letter-spacing:-.02em;margin:0 0 6px;font-weight:700}
+.lead{margin:0;color:var(--muted);font-size:14.5px;max-width:72ch}
+
+.theme-tg{display:inline-flex;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:3px;flex:none;box-shadow:var(--shadow)}
+.theme-tg button{font:600 12.5px var(--font);color:var(--subtle);background:none;border:0;border-radius:999px;padding:6px 13px;cursor:pointer;transition:.15s}
+.theme-tg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+
+/* 3 KPI highlight cards */
+.highlights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.hl-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow)}
+.hl-tag{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+.hl-tag.blue{color:var(--brand)}
+.hl-tag.green{color:var(--green)}
+.hl-tag.amber{color:var(--amber)}
+.hl-card h2{font-size:14.5px;margin:0 0 4px;font-weight:700;color:var(--ink)}
+.hl-card p{margin:0;font-size:13px;color:var(--muted);line-height:1.45}
+
+/* Unified Mode Switcher */
+.mode-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.mode-tabs{display:inline-flex;flex-wrap:wrap;gap:6px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:5px;box-shadow:var(--shadow)}
+.mode-tabs button{display:inline-flex;align-items:center;gap:8px;font:600 13.5px var(--font);color:var(--muted);background:transparent;border:0;border-radius:10px;padding:9px 14px;cursor:pointer;transition:.15s}
+.mode-tabs button:hover{color:var(--ink);background:var(--surface-2)}
+.mode-tabs button[aria-selected="true"]{background:var(--brand);color:#fff;box-shadow:0 2px 8px rgba(18,80,220,.25)}
+.mode-pill{font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;background:var(--slate-soft);color:var(--muted)}
+.mode-tabs button[aria-selected="true"] .mode-pill{background:rgba(255,255,255,.2);color:#fff}
+
+/* Diagram Stage Card */
+.stage{background:var(--surface);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:26px}
+.stage-head{padding:16px 20px 14px;border-bottom:1px solid var(--border);background:var(--surface-2)}
+.stage-meta{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}
+.stage-title{font-size:16px;font-weight:700;margin:0}
+.stage-sub{font-size:13px;color:var(--muted);margin:0}
+
+.sc-pills{display:flex;flex-wrap:wrap;gap:7px}
+.sc-pills button{font:500 12.5px var(--font);color:var(--ink);background:var(--surface);border:1px solid var(--border-strong);border-radius:999px;padding:6px 13px;cursor:pointer;transition:.15s}
+.sc-pills button:hover{border-color:var(--brand);color:var(--brand)}
+.sc-pills button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+
+.sc-banner{margin-top:11px;padding:9px 13px;border-radius:10px;background:var(--brand-soft);border:1px solid var(--brand-border);color:var(--ink);font-size:13.5px;min-height:40px;display:flex;align-items:center;gap:8px}
+.sc-banner-dot{width:8px;height:8px;border-radius:50%;background:var(--brand);flex:none}
+
+.canvas-wrap{padding:16px 14px 12px;overflow-x:auto}
+svg.flow{display:block;margin:0 auto;width:100%;max-width:980px;min-width:700px;height:auto}
+
+.stage-foot{padding:11px 20px;border-top:1px solid var(--border);background:var(--surface-2);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.lg-item{display:inline-flex;align-items:center;gap:6px}
+.lg-sw{width:11px;height:11px;border-radius:3px;border:1.5px solid}
+.lg-sw.ivr{background:var(--brand-soft);border-color:var(--brand)}
+.lg-sw.ok{background:var(--green-soft);border-color:var(--green)}
+.lg-sw.fb{background:var(--amber-soft);border-color:var(--amber)}
+.lg-sw.end{background:var(--rose-soft);border-color:var(--rose)}
+
+/* SVG Diagram Styles */
+.lane-rect{fill:var(--lane-bg);stroke:var(--lane-border);stroke-width:1.2;stroke-dasharray:5 5;rx:12}
+.lane-title{font:700 11px var(--font);fill:var(--subtle);letter-spacing:.04em;text-transform:uppercase}
+.node-rect{stroke-width:1.6;rx:11;transition:opacity .22s,stroke-width .22s}
+.n-entry .node-rect{fill:var(--surface);stroke:var(--border-strong)}
+.n-ivr .node-rect{fill:var(--brand-soft);stroke:var(--brand)}
+.n-ok .node-rect{fill:var(--green-soft);stroke:var(--green)}
+.n-fb .node-rect{fill:var(--amber-soft);stroke:var(--amber)}
+.n-end .node-rect{fill:var(--rose-soft);stroke:var(--rose)}
+.n-lbl{font:600 13px var(--font);fill:var(--ink)}
+.n-sub{font:400 11px var(--font);fill:var(--muted)}
+
+.edge-path{fill:none;stroke:var(--edge);stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;transition:opacity .22s,stroke .22s,stroke-width .22s}
+.edge-path.dashed{stroke-dasharray:5 4}
+.edge-pill-bg{fill:var(--surface);stroke:var(--border);stroke-width:1;rx:6}
+.edge-pill-txt{font:600 11px var(--font);fill:var(--muted)}
+.edge-pill-txt.ok{fill:var(--green)}
+.edge-pill-txt.fb{fill:var(--amber)}
+.edge-pill-txt.end{fill:var(--rose)}
+
+/* Interactive Highlight */
+svg.flow.dim [data-n],svg.flow.dim [data-e]{opacity:.2}
+svg.flow.dim [data-n].on,svg.flow.dim [data-e].on{opacity:1}
+svg.flow [data-n].on .node-rect{stroke:var(--brand);stroke-width:2.8}
+svg.flow [data-e].on .edge-path{stroke:var(--brand);stroke-width:2.8}
+svg.flow [data-e].on .edge-pill-bg{stroke:var(--brand);fill:var(--brand-soft)}
+svg.flow [data-e].on .edge-pill-txt{fill:var(--brand)}
+
+/* Comparison Table Section */
+.section-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 12px}
+.section-head h2{font-size:18px;font-weight:700;margin:0;letter-spacing:-.01em}
+.section-head span{font-size:13px;color:var(--muted)}
+
+.cmp-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+.cmp-scroll{overflow-x:auto}
+.cmp-table{width:100%;border-collapse:collapse;font-size:13.5px}
+.cmp-table th,.cmp-table td{text-align:left;vertical-align:top;padding:12px 16px;border-bottom:1px solid var(--border)}
+.cmp-table thead th{background:var(--surface-2);font-size:12.5px;font-weight:700;color:var(--muted)}
+.cmp-table tbody tr:last-child td{border-bottom:0}
+.cmp-table td:first-child{font-weight:600;color:var(--ink);width:30%}
+.cmp-table td:nth-child(2){color:var(--muted);width:34%}
+.cmp-table td:nth-child(3){color:var(--ink);width:36%}
+.col-badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
+.col-badge.asis{background:var(--slate-soft);color:var(--muted)}
+.col-badge.tobe{background:var(--brand-soft);color:var(--brand)}
+
+.night-note{padding:13px 16px;background:var(--surface-2);border-top:1px solid var(--border);font-size:13px;color:var(--muted);display:flex;gap:10px;align-items:flex-start}
+.night-note strong{color:var(--ink)}
+.night-badge{flex:none;font-size:11px;font-weight:700;color:var(--brand);background:var(--brand-soft);border:1px solid var(--brand-border);padding:2px 8px;border-radius:999px;margin-top:1px}
+
+[hidden]{display:none!important}
+@media(max-width:780px){
+  .hero{flex-direction:column}
+  .highlights{grid-template-columns:1fr}
+  h1{font-size:22px}
+}
 </style>
 </head>
 <body>
-<main>
-<div class="top"><div><h1>Luồng IVR của Callbot</h1>
-<p class="lead">Hotline Long Châu 1800 6928 đang sử dụng IVR bấm phím. IVR Giọng nói đang chuẩn bị triển khai. Với IVR Giọng nói, khách có thể bấm phím hoặc nói ngay khi lời chào đang phát.</p>
-<div class="cmp"><table>
-<thead><tr><th>Tình huống</th><th>IVR bấm phím</th><th>IVR Giọng nói (ban ngày)</th></tr></thead>
-<tbody>
-<tr><td>Khách bấm phím 1–4</td><td>Chuyển máy theo lựa chọn.</td><td>Chuyển máy theo lựa chọn.</td></tr>
-<tr><td>Khách im lặng ở lượt đầu</td><td>Ghi nhận cuộc gọi nhỡ nếu khách chưa bấm phím khi hết lời chào.</td><td>Chuyển vào nhánh Thuốc.</td></tr>
-<tr><td>Khách nói</td><td>Chỉ nhận phím bấm.</td><td>Chuyển theo lựa chọn nếu lời nói khớp từ hoặc số trong menu.</td></tr>
-<tr><td>Khách bấm phím ngoài menu hoặc nói không khớp ở lượt đầu</td><td>Chưa xác minh với phím ngoài menu.</td><td>IVR hỏi lại một lần.</td></tr>
-<tr><td>Sau khi IVR hỏi lại, khách im lặng hoặc vẫn chọn ngoài menu</td><td>Không có lượt hỏi lại.</td><td>Chuyển vào nhánh Thuốc.</td></tr>
-</tbody></table></div></div>
-<div class="tg" role="group" aria-label="Giao diện"><button type="button" data-t="light" aria-pressed="true">Sáng</button><button type="button" data-t="dark" aria-pressed="false">Tối</button></div></div>
-<div class="tabs" role="tablist" aria-label="Luồng">
-<button type="button" role="tab" id="tab-asis" data-p="asis" aria-controls="p-asis" aria-selected="true">As-Is · IVR bấm phím</button>
-<button type="button" role="tab" id="tab-tobe" data-p="tobe" aria-controls="p-tobe" aria-selected="false" tabindex="-1">To-Be · IVR Giọng nói</button>
+<div class="wrap">
+
+  <header class="hero">
+    <div>
+      <div class="eyebrow"><span class="eyebrow-dot"></span>Hotline 1800 6928 · FPT Long Châu</div>
+      <h1>Luồng tổng đài: IVR bấm phím &amp; IVR Giọng nói</h1>
+      <p class="lead">Hotline đang sử dụng <strong>IVR bấm phím</strong> và chuẩn bị triển khai <strong>IVR Giọng nói</strong>. Với luồng mới, khách có thể bấm phím hoặc nói ngay khi lời chào đang phát.</p>
+    </div>
+    <div class="theme-tg" role="group" aria-label="Giao diện">
+      <button type="button" data-t="light" aria-pressed="true">Sáng</button>
+      <button type="button" data-t="dark" aria-pressed="false">Tối</button>
+    </div>
+  </header>
+
+  <section class="highlights" aria-label="Điểm thay đổi chính">
+    <article class="hl-card">
+      <span class="hl-tag blue">Tương tác linh hoạt</span>
+      <h2>Bấm phím hoặc nói ngay</h2>
+      <p>Không cần đợi hết lời chào. Khách nói số hoặc bấm phím 1–4 đều được nhận diện ngay.</p>
+    </article>
+    <article class="hl-card">
+      <span class="hl-tag green">Giảm cuộc gọi nhỡ</span>
+      <h2>Ban ngày tự chuyển nhánh Thuốc</h2>
+      <p>Im lặng lượt 1 hoặc thao tác chưa khớp sau khi hỏi lại đều chuyển về nhánh Thuốc thay vì rớt cuộc gọi.</p>
+    </article>
+    <article class="hl-card">
+      <span class="hl-tag amber">Tách khung giờ rõ ràng</span>
+      <h2>Ngày 4 nhánh · Đêm Bác sĩ tiêm chủng</h2>
+      <p>08:00–22:00 phục vụ đủ 4 nhánh. Từ 22:00–08:00 tập trung chuyển nhánh 2 (Bác sĩ tiêm chủng).</p>
+    </article>
+  </section>
+
+  <div class="mode-bar">
+    <div class="mode-tabs" role="tablist" aria-label="Chọn luồng tổng đài">
+      <button type="button" role="tab" id="tab-day" data-m="day" aria-controls="panel-day" aria-selected="true">
+        IVR Giọng nói · Ban ngày <span class="mode-pill">08:00 – 22:00</span>
+      </button>
+      <button type="button" role="tab" id="tab-night" data-m="night" aria-controls="panel-night" aria-selected="false" tabindex="-1">
+        IVR Giọng nói · Ban đêm <span class="mode-pill">22:00 – 08:00</span>
+      </button>
+      <button type="button" role="tab" id="tab-asis" data-m="asis" aria-controls="panel-asis" aria-selected="false" tabindex="-1">
+        IVR bấm phím <span class="mode-pill">Hiện tại</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= PANEL: TO-BE DAY ================= -->
+  <section class="stage" id="panel-day" role="tabpanel" aria-labelledby="tab-day">
+    <div class="stage-head">
+      <div class="stage-meta">
+        <h2 class="stage-title">IVR Giọng nói · Ban ngày (08:00 đến trước 22:00)</h2>
+        <p class="stage-sub">Menu: 1 Tư vấn &amp; Đặt thuốc · 2 Tiêm chủng · 3 Xét nghiệm · 4 Góp ý</p>
+      </div>
+      <div class="sc-pills" data-sc="day" role="group" aria-label="Tình huống ban ngày"></div>
+      <div class="sc-banner" aria-live="polite"><span class="sc-banner-dot"></span><span data-out="day"></span></div>
+    </div>
+    <div class="canvas-wrap">
+      <svg id="svg-day" class="flow" viewBox="0 0 960 470" role="img" aria-label="Sơ đồ luồng IVR Giọng nói ban ngày">
+        <defs>
+          <marker id="ar-day" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="var(--edge)"/></marker>
+          <marker id="ar-day-on" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="var(--brand)"/></marker>
+        </defs>
+        <!-- Lanes -->
+        <rect x="20" y="14" width="920" height="106" class="lane-rect"/>
+        <text x="36" y="34" class="lane-title">01 / Cuộc gọi vào</text>
+
+        <rect x="20" y="138" width="920" height="136" class="lane-rect"/>
+        <text x="36" y="158" class="lane-title">02 / Tổng đài IVR (nhận phím &amp; giọng nói ngay khi phát)</text>
+
+        <rect x="20" y="292" width="920" height="162" class="lane-rect"/>
+        <text x="36" y="312" class="lane-title">03 / Chuyển máy theo nhánh</text>
+
+        <!-- Edges -->
+        <g data-e="d-start">
+          <path d="M310,104 L310,180" class="edge-path" marker-end="url(#ar-day)"/>
+        </g>
+        <g data-e="d-retry">
+          <path d="M425,216 L545,216" class="edge-path dashed" marker-end="url(#ar-day)"/>
+          <rect x="441" y="191" width="88" height="22" class="edge-pill-bg"/>
+          <text x="485" y="206" text-anchor="middle" class="edge-pill-txt fb">Không khớp</text>
+        </g>
+        <g data-e="d-im1">
+          <path d="M195,216 L112,216 L112,350" class="edge-path dashed" marker-end="url(#ar-day)"/>
+          <rect x="74" y="280" width="76" height="22" class="edge-pill-bg"/>
+          <text x="112" y="295" text-anchor="middle" class="edge-pill-txt fb">Im lặng</text>
+        </g>
+        <g data-e="d-ok1">
+          <path d="M310,252 L310,350" class="edge-path" marker-end="url(#ar-day)"/>
+          <rect x="272" y="280" width="76" height="22" class="edge-pill-bg"/>
+          <text x="310" y="295" text-anchor="middle" class="edge-pill-txt ok">Khớp 1–4</text>
+        </g>
+        <g data-e="d-ok2">
+          <path d="M660,252 L660,350" class="edge-path" marker-end="url(#ar-day)"/>
+          <rect x="622" y="280" width="76" height="22" class="edge-pill-bg"/>
+          <text x="660" y="295" text-anchor="middle" class="edge-pill-txt ok">Khớp 1–4</text>
+        </g>
+        <g data-e="d-fb2">
+          <path d="M775,216 L848,216 L848,350" class="edge-path dashed" marker-end="url(#ar-day)"/>
+          <rect x="774" y="280" width="148" height="22" class="edge-pill-bg"/>
+          <text x="848" y="295" text-anchor="middle" class="edge-pill-txt fb">Không khớp / im lặng</text>
+        </g>
+
+        <!-- Nodes -->
+        <g data-n="d-in" class="n-entry">
+          <rect x="210" y="44" width="200" height="60" class="node-rect"/>
+          <text x="310" y="70" text-anchor="middle" class="n-lbl">Khách gọi vào</text>
+          <text x="310" y="88" text-anchor="middle" class="n-sub">Hotline 1800 6928</text>
+        </g>
+        <g data-n="d-t1" class="n-ivr">
+          <rect x="195" y="180" width="230" height="72" class="node-rect"/>
+          <text x="310" y="210" text-anchor="middle" class="n-lbl">Phát lời chào ngày (Lượt 1)</text>
+          <text x="310" y="230" text-anchor="middle" class="n-sub">Bấm phím hoặc nói lựa chọn 1–4</text>
+        </g>
+        <g data-n="d-t2" class="n-ivr">
+          <rect x="545" y="180" width="230" height="72" class="node-rect"/>
+          <text x="660" y="210" text-anchor="middle" class="n-lbl">Hỏi lại một lần (Lượt 2)</text>
+          <text x="660" y="230" text-anchor="middle" class="n-sub">Bấm phím hoặc nói lựa chọn 1–4</text>
+        </g>
+
+        <g data-n="d-r-im1" class="n-fb">
+          <rect x="38" y="350" width="148" height="72" class="node-rect"/>
+          <text x="112" y="381" text-anchor="middle" class="n-lbl">Nhánh Thuốc</text>
+          <text x="112" y="400" text-anchor="middle" class="n-sub">Mặc định (không rớt)</text>
+        </g>
+        <g data-n="d-r-ok1" class="n-ok">
+          <rect x="215" y="350" width="190" height="72" class="node-rect"/>
+          <text x="310" y="381" text-anchor="middle" class="n-lbl">Nhánh đã chọn</text>
+          <text x="310" y="400" text-anchor="middle" class="n-sub">Phát lời chào rồi chuyển</text>
+        </g>
+        <g data-n="d-r-ok2" class="n-ok">
+          <rect x="565" y="350" width="190" height="72" class="node-rect"/>
+          <text x="660" y="381" text-anchor="middle" class="n-lbl">Nhánh đã chọn</text>
+          <text x="660" y="400" text-anchor="middle" class="n-sub">Phát lời chào rồi chuyển</text>
+        </g>
+        <g data-n="d-r-fb2" class="n-fb">
+          <rect x="774" y="350" width="148" height="72" class="node-rect"/>
+          <text x="848" y="381" text-anchor="middle" class="n-lbl">Nhánh Thuốc</text>
+          <text x="848" y="400" text-anchor="middle" class="n-sub">Mặc định (không rớt)</text>
+        </g>
+      </svg>
+    </div>
+    <div class="stage-foot">
+      <div class="legend">
+        <span class="lg-item"><span class="lg-sw ivr"></span>Bước IVR</span>
+        <span class="lg-item"><span class="lg-sw ok"></span>Chuyển máy theo lựa chọn</span>
+        <span class="lg-item"><span class="lg-sw fb"></span>Chuyển mặc định về nhánh Thuốc</span>
+      </div>
+      <span>Bấm từng tình huống ở trên để xem đường đi của cuộc gọi</span>
+    </div>
+  </section>
+
+  <!-- ================= PANEL: TO-BE NIGHT ================= -->
+  <section class="stage" id="panel-night" role="tabpanel" aria-labelledby="tab-night" hidden>
+    <div class="stage-head">
+      <div class="stage-meta">
+        <h2 class="stage-title">IVR Giọng nói · Ban đêm (22:00 đến trước 08:00 hôm sau)</h2>
+        <p class="stage-sub">Chỉ chuyển máy nhánh 2 (Bác sĩ tiêm chủng). Các dịch vụ ban ngày (1, 3, 4) phát thông báo ngoài giờ.</p>
+      </div>
+      <div class="sc-pills" data-sc="night" role="group" aria-label="Tình huống ban đêm"></div>
+      <div class="sc-banner" aria-live="polite"><span class="sc-banner-dot"></span><span data-out="night"></span></div>
+    </div>
+    <div class="canvas-wrap">
+      <svg id="svg-night" class="flow" viewBox="0 0 960 590" role="img" aria-label="Sơ đồ luồng IVR Giọng nói ban đêm">
+        <defs>
+          <marker id="ar-night" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="var(--edge)"/></marker>
+          <marker id="ar-night-on" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="var(--brand)"/></marker>
+        </defs>
+        <!-- Lanes -->
+        <rect x="20" y="14" width="920" height="102" class="lane-rect"/>
+        <text x="36" y="34" class="lane-title">01 / Cuộc gọi vào</text>
+
+        <rect x="20" y="132" width="920" height="132" class="lane-rect"/>
+        <text x="36" y="152" class="lane-title">02 / Tổng đài IVR (nhận phím &amp; giọng nói ngay khi phát)</text>
+
+        <rect x="20" y="280" width="920" height="134" class="lane-rect"/>
+        <text x="36" y="300" class="lane-title">03 / Chuyển máy</text>
+
+        <rect x="20" y="430" width="920" height="146" class="lane-rect"/>
+        <text x="36" y="450" class="lane-title">04 / Kết thúc cuộc gọi</text>
+
+        <!-- Edges -->
+        <g data-e="n-start">
+          <path d="M310,102 L310,174" class="edge-path" marker-end="url(#ar-night)"/>
+        </g>
+        <g data-e="n-retry">
+          <path d="M425,210 L545,210" class="edge-path dashed" marker-end="url(#ar-night)"/>
+          <rect x="441" y="185" width="88" height="22" class="edge-pill-bg"/>
+          <text x="485" y="200" text-anchor="middle" class="edge-pill-txt fb">Không khớp</text>
+        </g>
+        <!-- Lượt 1 -> Im lặng -> Ngắt ngay -->
+        <g data-e="n-im1">
+          <path d="M195,210 L115,210 L115,480" class="edge-path dashed" marker-end="url(#ar-night)"/>
+          <rect x="77" y="318" width="76" height="22" class="edge-pill-bg"/>
+          <text x="115" y="333" text-anchor="middle" class="edge-pill-txt end">Im lặng</text>
+        </g>
+        <!-- Lượt 1 -> Khớp 1, 3, 4 -> Báo rồi ngắt -->
+        <g data-e="n-day1">
+          <path d="M303,246 L303,480" class="edge-path dashed" marker-end="url(#ar-night)"/>
+          <rect x="255" y="418" width="96" height="22" class="edge-pill-bg"/>
+          <text x="303" y="433" text-anchor="middle" class="edge-pill-txt end">Khớp 1, 3, 4</text>
+        </g>
+        <!-- Lượt 1 -> Khớp 2 -> Bác sĩ tiêm chủng -->
+        <g data-e="n-ok1">
+          <path d="M348,246 L348,358 L405,358" class="edge-path" marker-end="url(#ar-night)"/>
+          <rect x="318" y="294" width="60" height="22" class="edge-pill-bg"/>
+          <text x="348" y="309" text-anchor="middle" class="edge-pill-txt ok">Khớp 2</text>
+        </g>
+        <!-- Lượt 2 -> Khớp 2 -> Bác sĩ tiêm chủng -->
+        <g data-e="n-ok2">
+          <path d="M660,246 L660,358 L615,358" class="edge-path" marker-end="url(#ar-night)"/>
+          <rect x="630" y="294" width="60" height="22" class="edge-pill-bg"/>
+          <text x="660" y="309" text-anchor="middle" class="edge-pill-txt ok">Khớp 2</text>
+        </g>
+        <!-- Lượt 2 -> 1,3,4 / sai / im lặng -> Báo rồi ngắt -->
+        <g data-e="n-end2">
+          <path d="M775,210 L832,210 L832,480" class="edge-path dashed" marker-end="url(#ar-night)"/>
+          <rect x="752" y="318" width="160" height="22" class="edge-pill-bg"/>
+          <text x="832" y="333" text-anchor="middle" class="edge-pill-txt end">1, 3, 4 / sai / im lặng</text>
+        </g>
+
+        <!-- Nodes -->
+        <g data-n="n-in" class="n-entry">
+          <rect x="210" y="44" width="200" height="58" class="node-rect"/>
+          <text x="310" y="69" text-anchor="middle" class="n-lbl">Khách gọi vào</text>
+          <text x="310" y="87" text-anchor="middle" class="n-sub">22:00 – trước 08:00</text>
+        </g>
+        <g data-n="n-t1" class="n-ivr">
+          <rect x="195" y="174" width="230" height="72" class="node-rect"/>
+          <text x="310" y="204" text-anchor="middle" class="n-lbl">Phát lời chào đêm (Lượt 1)</text>
+          <text x="310" y="224" text-anchor="middle" class="n-sub">Bấm phím hoặc nói lựa chọn</text>
+        </g>
+        <g data-n="n-t2" class="n-ivr">
+          <rect x="545" y="174" width="230" height="72" class="node-rect"/>
+          <text x="660" y="204" text-anchor="middle" class="n-lbl">Hỏi lại một lần (Lượt 2)</text>
+          <text x="660" y="224" text-anchor="middle" class="n-sub">Bấm phím hoặc nói lựa chọn</text>
+        </g>
+
+        <g data-n="n-bs" class="n-ok">
+          <rect x="405" y="322" width="210" height="72" class="node-rect"/>
+          <text x="510" y="352" text-anchor="middle" class="n-lbl">Nhóm Bác sĩ tiêm chủng</text>
+          <text x="510" y="372" text-anchor="middle" class="n-sub">Phát thông báo rồi chuyển máy</text>
+        </g>
+
+        <g data-n="n-r-im1" class="n-end">
+          <rect x="38" y="480" width="154" height="72" class="node-rect"/>
+          <text x="115" y="510" text-anchor="middle" class="n-lbl">Kết thúc ngay</text>
+          <text x="115" y="529" text-anchor="middle" class="n-sub">Không phát thông báo</text>
+        </g>
+        <g data-n="n-r-day1" class="n-end">
+          <rect x="210" y="480" width="186" height="72" class="node-rect"/>
+          <text x="303" y="510" text-anchor="middle" class="n-lbl">Thông báo rồi ngắt</text>
+          <text x="303" y="529" text-anchor="middle" class="n-sub">Dịch vụ phục vụ ban ngày</text>
+        </g>
+        <g data-n="n-r-end2" class="n-end">
+          <rect x="740" y="480" width="184" height="72" class="node-rect"/>
+          <text x="832" y="510" text-anchor="middle" class="n-lbl">Thông báo rồi ngắt</text>
+          <text x="832" y="529" text-anchor="middle" class="n-sub">Sau khi phát thông báo</text>
+        </g>
+      </svg>
+    </div>
+    <div class="stage-foot">
+      <div class="legend">
+        <span class="lg-item"><span class="lg-sw ivr"></span>Bước IVR</span>
+        <span class="lg-item"><span class="lg-sw ok"></span>Chuyển Bác sĩ tiêm chủng</span>
+        <span class="lg-item"><span class="lg-sw end"></span>Kết thúc cuộc gọi</span>
+      </div>
+      <span>Bấm từng tình huống ở trên để xem đường đi của cuộc gọi</span>
+    </div>
+  </section>
+
+  <!-- ================= PANEL: AS-IS ================= -->
+  <section class="stage" id="panel-asis" role="tabpanel" aria-labelledby="tab-asis" hidden>
+    <div class="stage-head">
+      <div class="stage-meta">
+        <h2 class="stage-title">IVR bấm phím · Luồng đang vận hành (As-Is)</h2>
+        <p class="stage-sub">Chỉ nhận phím bấm 1–4 trong 15 giây kể từ lúc khách gọi vào. Không nhận giọng nói, không có lượt hỏi lại.</p>
+      </div>
+      <div class="sc-pills" data-sc="asis" role="group" aria-label="Tình huống hiện tại"></div>
+      <div class="sc-banner" aria-live="polite"><span class="sc-banner-dot"></span><span data-out="asis"></span></div>
+    </div>
+    <div class="canvas-wrap">
+      <svg id="svg-asis" class="flow" viewBox="0 0 960 440" role="img" aria-label="Sơ đồ luồng IVR bấm phím hiện tại">
+        <defs>
+          <marker id="ar-asis" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="var(--edge)"/></marker>
+          <marker id="ar-asis-on" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="var(--brand)"/></marker>
+        </defs>
+        <!-- Lanes -->
+        <rect x="20" y="14" width="920" height="106" class="lane-rect"/>
+        <text x="36" y="34" class="lane-title">01 / Cuộc gọi vào</text>
+
+        <rect x="20" y="138" width="920" height="128" class="lane-rect"/>
+        <text x="36" y="158" class="lane-title">02 / Tổng đài IVR bấm phím (giới hạn 15 giây)</text>
+
+        <rect x="20" y="284" width="920" height="142" class="lane-rect"/>
+        <text x="36" y="304" class="lane-title">03 / Kết quả xử lý</text>
+
+        <!-- Edges -->
+        <g data-e="a-start">
+          <path d="M480,104 L480,178" class="edge-path" marker-end="url(#ar-asis)"/>
+        </g>
+        <g data-e="a-yes">
+          <path d="M340,214 L260,214 L260,336" class="edge-path" marker-end="url(#ar-asis)"/>
+          <rect x="194" y="268" width="132" height="22" class="edge-pill-bg"/>
+          <text x="260" y="283" text-anchor="middle" class="edge-pill-txt ok">Bấm phím 1–4</text>
+        </g>
+        <g data-e="a-no">
+          <path d="M620,214 L700,214 L700,336" class="edge-path dashed" marker-end="url(#ar-asis)"/>
+          <rect x="612" y="268" width="176" height="22" class="edge-pill-bg"/>
+          <text x="700" y="283" text-anchor="middle" class="edge-pill-txt end">Không bấm trong 15 giây</text>
+        </g>
+
+        <!-- Nodes -->
+        <g data-n="a-in" class="n-entry">
+          <rect x="380" y="44" width="200" height="60" class="node-rect"/>
+          <text x="480" y="70" text-anchor="middle" class="n-lbl">Khách gọi vào</text>
+          <text x="480" y="88" text-anchor="middle" class="n-sub">Hotline 1800 6928</text>
+        </g>
+        <g data-n="a-ivr" class="n-ivr">
+          <rect x="340" y="178" width="280" height="72" class="node-rect"/>
+          <text x="480" y="208" text-anchor="middle" class="n-lbl">Phát lời chào &amp; menu bấm phím</text>
+          <text x="480" y="228" text-anchor="middle" class="n-sub">1 Thuốc · 2 Tiêm chủng · 3 Xét nghiệm · 4 Góp ý</text>
+        </g>
+        <g data-n="a-ok" class="n-ok">
+          <rect x="150" y="336" width="220" height="70" class="node-rect"/>
+          <text x="260" y="366" text-anchor="middle" class="n-lbl">Chuyển máy theo phím</text>
+          <text x="260" y="385" text-anchor="middle" class="n-sub">Ghi nhận phím 1, 2, 3 hoặc 4</text>
+        </g>
+        <g data-n="a-miss" class="n-end">
+          <rect x="590" y="336" width="220" height="70" class="node-rect"/>
+          <text x="700" y="366" text-anchor="middle" class="n-lbl">Ghi nhận cuộc gọi nhỡ</text>
+          <text x="700" y="385" text-anchor="middle" class="n-sub">Hết lời chào, khách chưa bấm</text>
+        </g>
+      </svg>
+    </div>
+    <div class="stage-foot">
+      <div class="legend">
+        <span class="lg-item"><span class="lg-sw ivr"></span>Bước IVR</span>
+        <span class="lg-item"><span class="lg-sw ok"></span>Chuyển máy theo phím</span>
+        <span class="lg-item"><span class="lg-sw end"></span>Ghi nhận cuộc gọi nhỡ</span>
+      </div>
+      <span>Luồng đang hoạt động thực tế trước khi bật IVR Giọng nói</span>
+    </div>
+  </section>
+
+  <!-- ================= COMPARISON TABLE ================= -->
+  <section aria-label="Bảng so sánh chi tiết">
+    <div class="section-head">
+      <h2>So sánh chi tiết: Trước &amp; Sau khi triển khai</h2>
+      <span>Đối chiếu trực tiếp hành vi tổng đài theo từng tình huống khách hàng</span>
+    </div>
+    <div class="cmp-card">
+      <div class="cmp-scroll">
+        <table class="cmp-table">
+          <thead>
+            <tr>
+              <th>Tình huống khách hàng</th>
+              <th>IVR bấm phím <span class="col-badge asis">Hiện tại</span></th>
+              <th>IVR Giọng nói · Ban ngày <span class="col-badge tobe">Sắp triển khai</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Bấm phím 1–4</td>
+              <td>Chuyển máy theo lựa chọn.</td>
+              <td><strong>Chuyển máy theo lựa chọn</strong> (nhận ngay khi lời chào đang phát).</td>
+            </tr>
+            <tr>
+              <td>Nói nhu cầu / số lựa chọn</td>
+              <td>Không hỗ trợ (chỉ nhận phím bấm).</td>
+              <td><strong>Nhận diện lời nói</strong> khớp từ hoặc số trong menu và chuyển máy.</td>
+            </tr>
+            <tr>
+              <td>Im lặng ở lượt đầu</td>
+              <td>Hết 15 giây lời chào → ghi nhận <strong>cuộc gọi nhỡ</strong>.</td>
+              <td>Chuyển thẳng vào <strong>nhánh Thuốc</strong> (mặc định).</td>
+            </tr>
+            <tr>
+              <td>Chọn ngoài menu hoặc nói chưa khớp (lượt 1)</td>
+              <td>Không có lượt hỏi lại.</td>
+              <td>Tổng đài <strong>hỏi lại một lần</strong>.</td>
+            </tr>
+            <tr>
+              <td>Sau khi hỏi lại vẫn không khớp hoặc im lặng</td>
+              <td>Không áp dụng.</td>
+              <td>Chuyển vào <strong>nhánh Thuốc</strong> (mặc định).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="night-note">
+        <span class="night-badge">Khung giờ đêm</span>
+        <div>Từ <strong>22:00 đến trước 08:00</strong>, IVR Giọng nói chỉ chuyển máy cho nhánh <strong>2 (Bác sĩ tiêm chủng)</strong>. Khách im lặng ở lượt đầu sẽ kết thúc ngay (không phát thông báo); chọn 1, 3, 4 hoặc lượt 2 vẫn không khớp/im lặng sẽ phát thông báo ngoài giờ rồi kết thúc.</div>
+      </div>
+    </div>
+  </section>
+
 </div>
-<figure id="p-asis" role="tabpanel" aria-labelledby="tab-asis">
-<div class="sc" data-k="asis" role="group" aria-label="Tình huống As-Is"></div><p class="out" data-o="asis" aria-live="polite"></p>
-<svg id="svg-asis" viewBox="0 0 920 450" role="img" aria-label="IVR phát lời chào và menu. Khách bấm phím 1–4 thì được chuyển máy theo lựa chọn. Nếu khách chưa bấm phím khi hết lời chào, hệ thống ghi nhận cuộc gọi nhỡ.">
-<defs><marker id="arA" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<g data-n="as">
-<ellipse cx="450" cy="42" rx="92" ry="22" class="term"/>
-<text x="450" y="46.0" class="lbl" text-anchor="middle">Khách gọi hotline</text>
-</g>
-<g data-n="am">
-<rect x="215.0" y="96.0" width="470" height="56" rx="9" class="step"/>
-<text x="450" y="120.0" class="lbl" text-anchor="middle">IVR phát lời chào và menu</text>
-<text x="450" y="136.0" class="sub" text-anchor="middle">Phím 1 Tư vấn &amp; Đặt thuốc · 2 Tiêm chủng · 3 Xét nghiệm · 4 Góp ý</text>
-</g>
-<g data-n="ag">
-<polygon points="450,200.0 590.0,250 450,300.0 310.0,250" class="gate"/>
-<text x="450" y="246.0" class="lbl" text-anchor="middle">Khách có bấm phím?</text>
-<text x="450" y="262.0" class="sub" text-anchor="middle">trong 15 giây</text>
-</g>
-<g data-n="ak">
-<rect x="680.0" y="222.0" width="180" height="56" rx="9" class="res"/>
-<text x="770" y="246.0" class="lbl" text-anchor="middle">Ghi nhận lựa chọn</text>
-<text x="770" y="262.0" class="sub" text-anchor="middle">Phím 1, 2, 3 hoặc 4</text>
-</g>
-<g data-n="ago">
-<rect x="670.0" y="370.0" width="200" height="60" rx="9" class="go"/>
-<text x="770" y="396.0" class="lbl" text-anchor="middle">Chuyển máy theo lựa chọn</text>
-<text x="770" y="412.0" class="sub" text-anchor="middle">Phím 1, 2, 3, 4</text>
-</g>
-<g data-n="amiss">
-<rect x="300.0" y="368.0" width="300" height="64" rx="9" class="fb"/>
-<text x="450" y="396.0" class="lbl" text-anchor="middle">Ghi nhận cuộc gọi nhỡ</text>
-<text x="450" y="412.0" class="sub" text-anchor="middle">Hết lời chào, khách chưa bấm phím</text>
-</g>
-<polyline points="450,64 450,96" class="edge" marker-end="url(#arA)" data-e="a1"/>
-<polyline points="450,152 450,200" class="edge" marker-end="url(#arA)" data-e="a2"/>
-<polyline points="590,250 680,250" class="edge" marker-end="url(#arA)" data-e="ayes"/>
-<text x="615" y="242" class="yn" text-anchor="middle" data-e="ayes">Có</text>
-<polyline points="450,300 450,368" class="edge" marker-end="url(#arA)" data-e="ano"/>
-<text x="472" y="336" class="yn no" text-anchor="middle" data-e="ano">Không</text>
-<polyline points="770,278 770,370" class="edge" marker-end="url(#arA)" data-e="ago_e"/>
-</svg>
-<figcaption>Thời gian nhận phím là 15 giây kể từ lúc khách gọi vào. Nếu khách chưa bấm phím khi hết lời chào, hệ thống ghi nhận cuộc gọi nhỡ.</figcaption>
-</figure>
-<section id="p-tobe" role="tabpanel" aria-labelledby="tab-tobe" hidden>
-<div id="archify-viewer" aria-label="Sơ đồ To-Be">
-<div class="archify-toolbar">
-<div class="sc" role="group" aria-label="Chọn khung giờ To-Be">
-<button type="button" data-shift="day" aria-controls="tobe-day" aria-pressed="true">Ngày · 08:00 đến trước 22:00</button>
-<button type="button" data-shift="night" aria-controls="tobe-night" aria-pressed="false">Đêm · 22:00 đến trước 08:00 hôm sau</button>
-</div>
-<div class="archify-actions">
-<button type="button" id="archify-expand">Phóng to sơ đồ</button>
-<button type="button" id="archify-close" hidden>Thu nhỏ · Esc</button>
-</div>
-</div>
-<section class="archify-panel" id="tobe-day" aria-label="Luồng ngày">
-<p class="shift-note">IVR phát lời chào khi khách gọi vào. Khách có thể bấm phím hoặc nói ngay lúc đó. Trước khi chuyển máy, IVR phát lời chào của nhánh tiếp nhận.</p>
-<iframe data-src="preview/callbot-day-bu.html" title="Sơ đồ IVR Giọng nói ban ngày" allowfullscreen></iframe>
-</section>
-<section class="archify-panel" id="tobe-night" aria-label="Luồng đêm" hidden>
-<p class="shift-note">IVR phát lời chào khi khách gọi vào. Khách có thể bấm phím hoặc nói ngay lúc đó. Chọn Tiêm chủng để được chuyển đến nhóm bác sĩ tiêm chủng.</p>
-<iframe data-src="archify/callbot-archify-dem.html" title="Sơ đồ IVR Giọng nói ban đêm" allowfullscreen></iframe>
-</section>
-</div>
-</section>
-</main>
+
 <script>
 (function(){
-var SC={"asis": [{"n": "Bấm phím", "seq": ["as", "a1", "am", "a2", "ag", "ayes", "ak", "ago_e", "ago"], "out": "Khách bấm phím 1–4 trong 15 giây kể từ lúc gọi vào. IVR chuyển máy theo lựa chọn."}, {"n": "Không bấm phím", "seq": ["as", "a1", "am", "a2", "ag", "ano", "amiss"], "out": "Nếu khách chưa bấm phím khi hết lời chào, hệ thống ghi nhận cuộc gọi nhỡ."}]};
-var r=document.documentElement,bs=document.querySelectorAll('.tg button');
-function set(t){r.setAttribute('data-theme',t);bs.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.t===t?'true':'false')});}
-var t='light';try{var v=localStorage.getItem('ivr-theme');if(v==='dark'||v==='light')t=v;}catch(e){}
-set(t);
-bs.forEach(function(b){b.addEventListener('click',function(){set(b.dataset.t);try{localStorage.setItem('ivr-theme',b.dataset.t);}catch(e){}});});
-var tabs=Array.from(document.querySelectorAll('.tabs button'));
-var viewer=document.getElementById('archify-viewer');
-var expand=document.getElementById('archify-expand');
-var close=document.getElementById('archify-close');
-var frames=viewer.querySelectorAll('iframe[data-src]');
-var background=Array.from(document.querySelector('main').children).filter(function(child){return child.id!=='p-tobe';});
-function setExpanded(expanded){
-  viewer.classList.toggle('is-expanded',expanded);
-  document.body.classList.toggle('diagram-expanded',expanded);
-  expand.hidden=expanded;
-  close.hidden=!expanded;
-  background.forEach(function(element){element.inert=expanded;});
-  if(expanded){
-    viewer.setAttribute('role','dialog');
-    viewer.setAttribute('aria-modal','true');
-    close.focus();
-  }else{
-    viewer.removeAttribute('role');
-    viewer.removeAttribute('aria-modal');
-    expand.focus({preventScroll:true});
+  var SCENARIOS = {
+    day: [
+      { id:'all', label:'Toàn bộ luồng', nodes:[], edges:[], text:'Khách gọi vào tổng đài ban ngày có thể bấm phím hoặc nói ngay khi lời chào đang phát. Chọn từng tình huống để xem đường đi cụ thể.' },
+      { id:'ok1', label:'Chọn lượt 1', nodes:['d-in','d-t1','d-r-ok1'], edges:['d-start','d-ok1'], text:'Khách bấm phím hoặc nói số lựa chọn 1–4 ở lượt đầu → Tổng đài phát lời chào nhánh tiếp nhận rồi chuyển máy.' },
+      { id:'im1', label:'Im lặng lượt 1', nodes:['d-in','d-t1','d-r-im1'], edges:['d-start','d-im1'], text:'Khách im lặng ở lượt đầu → Tổng đài chuyển thẳng đến nhánh Thuốc (mặc định), không bị tính cuộc gọi nhỡ.' },
+      { id:'ok2', label:'Hỏi lại → Chọn lượt 2', nodes:['d-in','d-t1','d-t2','d-r-ok2'], edges:['d-start','d-retry','d-ok2'], text:'Lượt đầu chưa khớp menu nên tổng đài hỏi lại 1 lần. Khách bấm hoặc nói đúng 1–4 ở lượt hai → Chuyển máy theo lựa chọn.' },
+      { id:'fb2', label:'Lượt 2 không khớp / im lặng', nodes:['d-in','d-t1','d-t2','d-r-fb2'], edges:['d-start','d-retry','d-fb2'], text:'Sau khi tổng đài hỏi lại mà khách vẫn chọn ngoài menu hoặc im lặng → Chuyển đến nhánh Thuốc (mặc định).' }
+    ],
+    night: [
+      { id:'all', label:'Toàn bộ luồng', nodes:[], edges:[], text:'Khung giờ 22:00 – trước 08:00 chỉ chuyển máy nhánh 2 (Bác sĩ tiêm chủng). Chọn từng tình huống để xem cách tổng đài xử lý.' },
+      { id:'ok1', label:'Chọn 2 (lượt 1)', nodes:['n-in','n-t1','n-bs'], edges:['n-start','n-ok1'], text:'Khách bấm phím 2 hoặc nói “hai” ngay ở lượt đầu → Tổng đài phát thông báo rồi chuyển đến nhóm Bác sĩ tiêm chủng.' },
+      { id:'im1', label:'Im lặng lượt 1', nodes:['n-in','n-t1','n-r-im1'], edges:['n-start','n-im1'], text:'Khách im lặng ở lượt đầu → Tổng đài kết thúc cuộc gọi ngay mà không phát thông báo.' },
+      { id:'day1', label:'Chọn 1, 3 hoặc 4', nodes:['n-in','n-t1','n-r-day1','n-t2','n-r-end2'], edges:['n-start','n-day1','n-retry','n-end2'], text:'Ở cả lượt 1 và lượt 2, nếu khách chọn dịch vụ ban ngày (1, 3 hoặc 4) → Tổng đài phát thông báo ngoài giờ rồi kết thúc.' },
+      { id:'ok2', label:'Hỏi lại → Chọn 2 (lượt 2)', nodes:['n-in','n-t1','n-t2','n-bs'], edges:['n-start','n-retry','n-ok2'], text:'Lượt đầu không khớp menu nên tổng đài hỏi lại 1 lần. Khách chọn 2 ở lượt hai → Chuyển đến nhóm Bác sĩ tiêm chủng.' },
+      { id:'end2', label:'Lượt 2 không khớp / im lặng', nodes:['n-in','n-t1','n-t2','n-r-end2'], edges:['n-start','n-retry','n-end2'], text:'Sau khi hỏi lại mà khách vẫn không khớp, im lặng hoặc chọn 1, 3, 4 → Tổng đài phát thông báo rồi kết thúc cuộc gọi.' }
+    ],
+    asis: [
+      { id:'all', label:'Toàn bộ luồng', nodes:[], edges:[], text:'Luồng IVR bấm phím hiện tại chỉ nhận phím 1–4 trong 15 giây kể từ lúc khách gọi vào, chưa hỗ trợ giọng nói.' },
+      { id:'yes', label:'Bấm phím 1–4', nodes:['a-in','a-ivr','a-ok'], edges:['a-start','a-yes'], text:'Khách bấm phím 1, 2, 3 hoặc 4 trong vòng 15 giây → Tổng đài ghi nhận và chuyển máy theo phím.' },
+      { id:'no', label:'Không bấm phím', nodes:['a-in','a-ivr','a-miss'], edges:['a-start','a-no'], text:'Hết lời chào 15 giây mà khách chưa bấm phím → Hệ thống kết thúc và ghi nhận cuộc gọi nhỡ.' }
+    ]
+  };
+
+  /* Theme toggle */
+  var root = document.documentElement;
+  var tBtns = document.querySelectorAll('.theme-tg button');
+  function setTheme(t){
+    root.setAttribute('data-theme', t);
+    tBtns.forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.t === t ? 'true' : 'false'); });
+    try{ localStorage.setItem('lc-ivr-theme', t); }catch(e){}
   }
-}
-function closeOnEscape(event){
-  if(event.key==='Escape'&&viewer.classList.contains('is-expanded')){
-    event.preventDefault();
-    event.stopPropagation();
-    setExpanded(false);
-  }
-}
-expand.addEventListener('click',function(){setExpanded(true);});
-close.addEventListener('click',function(){setExpanded(false);});
-document.addEventListener('keydown',closeOnEscape);
-frames.forEach(function(frame){
-  frame.addEventListener('load',function(){
-    try{frame.contentDocument?.addEventListener('keydown',closeOnEscape,true);}catch(e){}
-  });
-});
-function showTab(){
-  var hash=location.hash.slice(1);
-  var panel=(hash==='guide'||hash.startsWith('guide-'))?'tobe':hash;
-  if(!tabs.some(function(tab){return tab.dataset.p===panel;}))panel='asis';
-  if(panel==='tobe'){
-    frames.forEach(function(frame){
-      if(!frame.hasAttribute('src'))frame.src=frame.dataset.src;
+  tBtns.forEach(function(b){ b.addEventListener('click', function(){ setTheme(b.dataset.t); }); });
+  try{ var saved = localStorage.getItem('lc-ivr-theme'); if(saved === 'dark' || saved === 'light') setTheme(saved); }catch(e){}
+
+  /* Mode tabs */
+  var tabs = document.querySelectorAll('.mode-tabs button');
+  var panels = { day: document.getElementById('panel-day'), night: document.getElementById('panel-night'), asis: document.getElementById('panel-asis') };
+  function setMode(m, pushHash){
+    if(!panels[m]) m = 'day';
+    tabs.forEach(function(t){
+      var on = t.dataset.m === m;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
     });
-  }else if(viewer.classList.contains('is-expanded')){
-    setExpanded(false);
+    Object.keys(panels).forEach(function(k){ panels[k].hidden = (k !== m); });
+    if(pushHash){
+      var hash = m === 'day' ? '#tobe' : '#' + m;
+      try{ history.replaceState(null, '', hash); }catch(e){}
+    }
   }
-  tabs.forEach(function(tab){
-    var selected=tab.dataset.p===panel;
-    tab.setAttribute('aria-selected',String(selected));
-    tab.tabIndex=selected?0:-1;
-    document.getElementById('p-'+tab.dataset.p).hidden=!selected;
-  });
-}
-tabs.forEach(function(tab,index){
-  tab.addEventListener('click',function(){location.hash=tab.dataset.p;});
-  tab.addEventListener('keydown',function(event){
-    var next={ArrowLeft:(index+tabs.length-1)%tabs.length,ArrowRight:(index+1)%tabs.length,Home:0,End:tabs.length-1}[event.key];
-    if(next===undefined)return;
-    event.preventDefault();
-    tabs[next].focus();
-    tabs[next].click();
-  });
-});
-window.addEventListener('hashchange',showTab);
-showTab();
-var shifts=document.querySelectorAll('[data-shift]');
-shifts.forEach(function(button){
-  button.addEventListener('click',function(){
-    shifts.forEach(function(option){
-      var selected=option===button;
-      option.setAttribute('aria-pressed',String(selected));
-      document.getElementById(option.getAttribute('aria-controls')).hidden=!selected;
+  tabs.forEach(function(t){ t.addEventListener('click', function(){ setMode(t.dataset.m, true); }); });
+
+  /* Initial hash routing (compatible with #asis, #tobe, #night) */
+  function syncHash(){
+    var h = (location.hash || '').replace('#','').toLowerCase();
+    if(h === 'asis') setMode('asis', false);
+    else if(h === 'night') setMode('night', false);
+    else setMode('day', false);
+  }
+  window.addEventListener('hashchange', syncHash);
+  syncHash();
+
+  /* Interactive scenario highlights */
+  Object.keys(SCENARIOS).forEach(function(mode){
+    var pillBox = document.querySelector('[data-sc="'+mode+'"]');
+    var outEl = document.querySelector('[data-out="'+mode+'"]');
+    var svg = document.getElementById('svg-'+mode);
+    var markerOff = 'url(#ar-'+mode+')';
+    var markerOn = 'url(#ar-'+mode+'-on)';
+    var list = SCENARIOS[mode];
+    var btns = [];
+
+    function selectItem(idx){
+      var item = list[idx];
+      btns.forEach(function(b, i){ b.setAttribute('aria-pressed', i === idx ? 'true' : 'false'); });
+      outEl.textContent = item.text;
+      svg.querySelectorAll('.on').forEach(function(el){ el.classList.remove('on'); });
+      svg.querySelectorAll('.edge-path').forEach(function(p){ p.setAttribute('marker-end', markerOff); });
+      if(item.id === 'all'){
+        svg.classList.remove('dim');
+        return;
+      }
+      svg.classList.add('dim');
+      item.nodes.forEach(function(id){
+        var el = svg.querySelector('[data-n="'+id+'"]');
+        if(el) el.classList.add('on');
+      });
+      item.edges.forEach(function(id){
+        var el = svg.querySelector('[data-e="'+id+'"]');
+        if(el){
+          el.classList.add('on');
+          var path = el.querySelector('.edge-path');
+          if(path) path.setAttribute('marker-end', markerOn);
+        }
+      });
+    }
+
+    list.forEach(function(item, idx){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = item.label;
+      b.setAttribute('aria-pressed', idx === 0 ? 'true' : 'false');
+      b.addEventListener('click', function(){ selectItem(idx); });
+      pillBox.appendChild(b);
+      btns.push(b);
     });
+    selectItem(0);
   });
-});
-var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-var timers={};
-function clear(k){(timers[k]||[]).forEach(clearTimeout);timers[k]=[];var sv=document.getElementById('svg-'+k);sv.classList.remove('dim');sv.querySelectorAll('.on').forEach(function(n){n.classList.remove('on');});}
-function mark(sv,id){sv.querySelectorAll('[data-n="'+id+'"],[data-e="'+id+'"]').forEach(function(n){n.classList.add('on');});}
-function play(k,i){
-  clear(k);var sv=document.getElementById('svg-'+k),out=document.querySelector('[data-o="'+k+'"]'),it=SC[k][i];
-  sv.classList.add('dim');out.textContent='';
-  it.seq.forEach(function(id,j){
-    if(calm){mark(sv,id);return;}
-    timers[k].push(setTimeout(function(){mark(sv,id);},j*260));
-  });
-  var done=function(){out.textContent=it.out;};
-  if(calm)done();else timers[k].push(setTimeout(done,it.seq.length*260));
-}
-Object.keys(SC).forEach(function(k){
-  var box=document.querySelector('.sc[data-k="'+k+'"]'),out=document.querySelector('[data-o="'+k+'"]');
-  out.textContent='Chọn một tình huống để xem cuộc gọi đi qua những bước nào.';
-  var all=document.createElement('button');all.type='button';all.textContent='Toàn bộ luồng';all.setAttribute('aria-pressed','true');box.appendChild(all);
-  var btns=[all];
-  all.addEventListener('click',function(){clear(k);btns.forEach(function(b){b.setAttribute('aria-pressed',b===all?'true':'false');});out.textContent='Chọn một tình huống để xem cuộc gọi đi qua những bước nào.';});
-  SC[k].forEach(function(it,i){
-    var b=document.createElement('button');b.type='button';b.textContent=it.n;b.setAttribute('aria-pressed','false');box.appendChild(b);btns.push(b);
-    b.addEventListener('click',function(){btns.forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});play(k,i);});
-  });
-});
 })();
 </script>
 </body>
