@@ -83,7 +83,8 @@ marker path{fill:var(--line)}
 .note.ask{border-left:4px solid var(--fb-s)}
 .note.src{border-left:4px solid var(--res-s)}
 .tabs{flex-wrap:wrap}
-#p-guide a,#tobe-guide-link{color:var(--acc)}
+#p-guide a,[data-guide]{color:var(--acc)}
+.shift-picker{margin-bottom:12px}
 #p-guide h2{margin-top:30px}
 #p-guide h3{margin-bottom:4px}
 #p-guide p{max-width:80ch}
@@ -97,14 +98,14 @@ marker path{fill:var(--line)}
 <body>
 <main>
 <div class="top"><div><h1>Luồng IVR của Callbot</h1>
-<p class="lead">Một cuộc gọi vào hotline Long Châu 1800 6928 đi qua những bước nào khi khách bấm phím (As-Is) và khi có Voice Bot (To-Be). Hai luồng khác nhau ở bốn tình huống:</p>
+<p class="lead">Một cuộc gọi vào hotline Long Châu 1800 6928 đi qua những bước nào với IVR bấm phím (As-Is) và IVR nhận cả phím bấm và giọng nói (To-Be).</p>
 <div class="cmp"><table>
-<thead><tr><th>Tình huống</th><th>As-Is</th><th>To-Be</th></tr></thead>
+<thead><tr><th>Tình huống</th><th>As-Is</th><th>To-Be ban ngày</th></tr></thead>
 <tbody>
-<tr><td>Khách bấm phím</td><td>Chuyển máy theo phím.</td><td>Giữ nguyên. Bấm ở lượt nào cũng lấy theo phím.</td></tr>
-<tr><td>Khách im lặng</td><td>Hết lời chào 15 giây mà chưa bấm thì tính miss call LC.</td><td>Chốt "Khách hàng không tương tác", chuyển máy về nhánh 1.</td></tr>
+<tr><td>Khách bấm phím</td><td>Chuyển máy theo phím.</td><td>Phím 1–4 chuyển theo lựa chọn. Phím khác ở lượt 1 đi tới bước hỏi lại.</td></tr>
+<tr><td>Khách im lặng lượt 1</td><td>Hết lời chào 15 giây mà chưa bấm thì tính miss call LC.</td><td>Ghi Silence, chuyển máy về nhánh Thuốc ngay.</td></tr>
 <tr><td>Khách nói</td><td>Không nhận giọng nói.</td><td>IVR dò từ hoặc chữ số tương ứng với lựa chọn 1–4. Không khớp ở lượt 1 thì hỏi lại một lần.</td></tr>
-<tr><td>Lượt 2 vẫn không khớp</td><td>Không có bước này.</td><td>Chốt "Không nhận diện được", chuyển máy về nhánh 1.</td></tr>
+<tr><td>Lượt 2 sai hoặc im lặng</td><td>Không có bước này.</td><td>Ghi Unrecognized hoặc Silence, chuyển máy về nhánh Thuốc.</td></tr>
 </tbody></table></div></div>
 <div class="tg" role="group" aria-label="Giao diện"><button type="button" data-t="light" aria-pressed="true">Sáng</button><button type="button" data-t="dark" aria-pressed="false">Tối</button></div></div>
 <div class="tabs" role="tablist" aria-label="Luồng">
@@ -155,133 +156,128 @@ marker path{fill:var(--line)}
 </svg>
 <figcaption>Luồng hiện tại của tổng đài bấm phím. Khách không bấm phím sau khi hết lời chào 15 giây thì tính miss call LC.</figcaption>
 </figure>
-<figure id="p-tobe" role="tabpanel" aria-labelledby="tab-tobe" hidden>
-
+<section id="p-tobe" role="tabpanel" aria-labelledby="tab-tobe" hidden>
+<div class="sc shift-picker" role="group" aria-label="Chọn khung giờ">
+<button type="button" data-shift="day" aria-pressed="true" aria-controls="flow-day">Ngày · 08:00 đến trước 22:00</button>
+<button type="button" data-shift="night" aria-pressed="false" aria-controls="flow-night">Đêm · 22:00 đến trước 08:00 hôm sau</button>
+</div>
+<figure id="flow-day">
 <div class="sc" data-k="tobe" role="group" aria-label="Tình huống To-Be"></div><p class="out" data-o="tobe" aria-live="polite"></p>
-<p><a id="tobe-guide-link" href="#guide" hidden>Xem cách test và đối soát tình huống này</a></p>
-<svg id="svg-tobe" viewBox="0 0 920 1340" role="img" aria-label="Luồng IVR ngày: nhận phím 1–4 hoặc từ và số tương ứng. Im lặng lượt đầu chuyển về nhánh 1. Nếu lời nói không khớp, IVR hỏi lại một lần rồi chuyển về nhánh 1 nếu vẫn không khớp.">
+<p><a data-guide="tobe" href="#guide" hidden>Xem cách test và đối soát tình huống này</a></p>
+<svg id="svg-tobe" viewBox="0 0 920 515" role="img" aria-label="Luồng IVR ngày. Chọn 1 đến 4 để chuyển nhánh. Im lặng lượt đầu về Thuốc. Phím khác hoặc lời nói không khớp thì hỏi lại một lần. Lượt hai vẫn sai hoặc im lặng thì về Thuốc.">
 <defs><marker id="arT" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>
 <g data-n="start">
-<ellipse cx="450" cy="42" rx="92" ry="22" class="term"/>
-<text x="450" y="46.0" class="lbl" text-anchor="middle">Khách gọi hotline</text>
+<ellipse cx="450" cy="40" rx="92" ry="22" class="term"/>
+<text x="450" y="44.0" class="lbl" text-anchor="middle">Khách gọi hotline</text>
 </g>
-<g data-n="menu">
-<rect x="215.0" y="96.0" width="470" height="56" rx="9" class="step"/>
-<text x="450" y="120.0" class="lbl" text-anchor="middle">IVR phát lời chào và menu</text>
-<text x="450" y="136.0" class="sub" text-anchor="middle">Phím 1 Tư vấn &amp; Đặt thuốc · 2 Tiêm chủng · 3 Xét nghiệm · 4 Góp ý</text>
+<g data-n="first">
+<rect x="325.0" y="95.0" width="250" height="62" rx="9" class="step"/>
+<text x="450" y="122.0" class="lbl" text-anchor="middle">Lời chào ngày</text>
+<text x="450" y="138.0" class="sub" text-anchor="middle">Nhận phím và giọng nói ở lượt 1</text>
 </g>
-<g data-n="r1">
-<rect x="300.0" y="184.0" width="300" height="44" rx="9" class="step"/>
-<text x="450" y="210.0" class="lbl" text-anchor="middle">Khách phản hồi lượt 1</text>
+<g data-n="second">
+<rect x="325.0" y="255.0" width="250" height="62" rx="9" class="step"/>
+<text x="450" y="282.0" class="lbl" text-anchor="middle">IVR hỏi lại</text>
+<text x="450" y="298.0" class="sub" text-anchor="middle">Nhận phím và giọng nói ở lượt 2</text>
 </g>
-<g data-n="gk1">
-<polygon points="450,266.0 590.0,316 450,366.0 310.0,316" class="gate"/>
-<text x="450" y="320.0" class="lbl" text-anchor="middle">Khách có bấm phím?</text>
+<polyline points="450,62 450,95" class="edge" marker-end="url(#arT)" data-e="start-first"/>
+<polyline points="450,157 450,255" class="edge" marker-end="url(#arT)" data-e="retry"/>
+<text x="550" y="205" class="yn no" text-anchor="middle" data-e="retry">Phím khác hoặc lời nói không khớp</text>
+<g data-n="first-silent">
+<rect x="25.0" y="95.0" width="210" height="62" rx="9" class="fb"/>
+<text x="130" y="122.0" class="lbl" text-anchor="middle">Chuyển về Thuốc</text>
+<text x="130" y="138.0" class="sub" text-anchor="middle">Intent 1: Silence</text>
 </g>
-<g data-n="gs">
-<polygon points="450,406.0 590.0,456 450,506.0 310.0,456" class="gate"/>
-<text x="450" y="460.0" class="lbl" text-anchor="middle">Khách có nói?</text>
+<polyline points="325,126 235,126" class="edge" marker-end="url(#arT)" data-e="silence"/>
+<text x="285" y="114" class="yn no" text-anchor="middle" data-e="silence">Im lặng</text>
+<g data-n="selected-1">
+<rect x="662.0" y="95.0" width="216" height="62" rx="9" class="go"/>
+<text x="770" y="122.0" class="lbl" text-anchor="middle">Chuyển theo lựa chọn</text>
+<text x="770" y="138.0" class="sub" text-anchor="middle">Thuốc · Vaccine · Lab · CSKH</text>
 </g>
-<g data-n="gu1">
-<polygon points="450,546.0 590.0,596 450,646.0 310.0,596" class="gate"/>
-<text x="450" y="592.0" class="lbl" text-anchor="middle">Khớp lựa chọn menu?</text>
-<text x="450" y="608.0" class="sub" text-anchor="middle">từ hoặc số 1–4</text>
+<polyline points="575,126 662,126" class="edge" marker-end="url(#arT)" data-e="match-1"/>
+<text x="630" y="114" class="yn" text-anchor="middle" data-e="match-1">Khớp 1–4</text>
+<g data-n="selected-2">
+<rect x="662.0" y="255.0" width="216" height="62" rx="9" class="go"/>
+<text x="770" y="282.0" class="lbl" text-anchor="middle">Chuyển theo lựa chọn</text>
+<text x="770" y="298.0" class="sub" text-anchor="middle">Thuốc · Vaccine · Lab · CSKH</text>
 </g>
-<g data-n="rep">
-<rect x="300.0" y="680.0" width="300" height="52" rx="9" class="step"/>
-<text x="450" y="710.0" class="lbl" text-anchor="middle">IVR nhắc lại (lượt 2)</text>
+<polyline points="575,286 662,286" class="edge" marker-end="url(#arT)" data-e="match-2"/>
+<text x="630" y="274" class="yn" text-anchor="middle" data-e="match-2">Khớp 1–4</text>
+<g data-n="second-fallback">
+<rect x="325.0" y="431.0" width="250" height="62" rx="9" class="fb"/>
+<text x="450" y="458.0" class="lbl" text-anchor="middle">Chuyển về Thuốc</text>
+<text x="450" y="474.0" class="sub" text-anchor="middle">Intent 2: Silence hoặc Unrecognized</text>
 </g>
-<g data-n="r2">
-<rect x="300.0" y="764.0" width="300" height="44" rx="9" class="step"/>
-<text x="450" y="790.0" class="lbl" text-anchor="middle">Khách phản hồi lượt 2</text>
-</g>
-<g data-n="gk2">
-<polygon points="450,846.0 590.0,896 450,946.0 310.0,896" class="gate"/>
-<text x="450" y="900.0" class="lbl" text-anchor="middle">Khách có bấm phím?</text>
-</g>
-<g data-n="gu2">
-<polygon points="450,986.0 590.0,1036 450,1086.0 310.0,1036" class="gate"/>
-<text x="450" y="1032.0" class="lbl" text-anchor="middle">Khớp lựa chọn menu?</text>
-<text x="450" y="1048.0" class="sub" text-anchor="middle">từ hoặc số 1–4</text>
-</g>
-<g data-n="unrec">
-<rect x="300.0" y="1154.0" width="300" height="52" rx="9" class="res"/>
-<text x="450" y="1184.0" class="lbl" text-anchor="middle">Chốt: Không nhận diện được</text>
-</g>
-<g data-n="k1">
-<rect x="680.0" y="288.0" width="180" height="56" rx="9" class="res"/>
-<text x="770" y="312.0" class="lbl" text-anchor="middle">Chốt theo phím bấm</text>
-<text x="770" y="328.0" class="sub" text-anchor="middle">Phím 1, 2, 3 hoặc 4</text>
-</g>
-<g data-n="i1">
-<rect x="680.0" y="568.0" width="180" height="56" rx="9" class="res"/>
-<text x="770" y="600.0" class="lbl" text-anchor="middle">Chốt lựa chọn lượt 1</text>
-</g>
-<g data-n="k2">
-<rect x="680.0" y="868.0" width="180" height="56" rx="9" class="res"/>
-<text x="770" y="892.0" class="lbl" text-anchor="middle">Chốt theo phím bấm</text>
-<text x="770" y="908.0" class="sub" text-anchor="middle">Phím 1, 2, 3 hoặc 4</text>
-</g>
-<g data-n="i2">
-<rect x="680.0" y="1008.0" width="180" height="56" rx="9" class="res"/>
-<text x="770" y="1040.0" class="lbl" text-anchor="middle">Chốt lựa chọn lượt 2</text>
-</g>
-<g data-n="sil">
-<rect x="40.0" y="426.0" width="180" height="60" rx="9" class="res"/>
-<text x="130" y="452.0" class="lbl" text-anchor="middle">Chốt: Khách hàng</text>
-<text x="130" y="468.0" class="lbl" text-anchor="middle">không tương tác</text>
-</g>
-<g data-n="fb">
-<rect x="40.0" y="1150.0" width="180" height="60" rx="9" class="fb"/>
-<text x="130" y="1176.0" class="lbl" text-anchor="middle">Chuyển máy về nhánh 1</text>
-<text x="130" y="1192.0" class="sub" text-anchor="middle">Tư vấn &amp; Đặt thuốc</text>
-</g>
-<g data-n="go">
-<rect x="670.0" y="1260.0" width="200" height="60" rx="9" class="go"/>
-<text x="770" y="1286.0" class="lbl" text-anchor="middle">Chuyển theo lựa chọn</text>
-<text x="770" y="1302.0" class="sub" text-anchor="middle">Nhánh 1, 2, 3, 4</text>
-</g>
-<polyline points="450,64 450,96" class="edge" marker-end="url(#arT)" data-e="e1"/>
-<polyline points="450,152 450,184" class="edge" marker-end="url(#arT)" data-e="e2"/>
-<polyline points="450,228 450,266" class="edge" marker-end="url(#arT)" data-e="e3"/>
-<polyline points="450,366 450,406" class="edge" marker-end="url(#arT)" data-e="e4"/>
-<polyline points="450,506 450,546" class="edge" marker-end="url(#arT)" data-e="e5"/>
-<polyline points="450,646 450,680" class="edge" marker-end="url(#arT)" data-e="e6"/>
-<polyline points="450,732 450,764" class="edge" marker-end="url(#arT)" data-e="e7"/>
-<polyline points="450,808 450,846" class="edge" marker-end="url(#arT)" data-e="e8"/>
-<polyline points="450,946 450,986" class="edge" marker-end="url(#arT)" data-e="e9"/>
-<polyline points="450,1086 450,1154" class="edge" marker-end="url(#arT)" data-e="e10"/>
-<polyline points="590,316 680,316" class="edge" marker-end="url(#arT)" data-e="ek1"/>
-<text x="615" y="308" class="yn" text-anchor="middle" data-e="ek1">Có</text>
-<polyline points="590,596 680,596" class="edge" marker-end="url(#arT)" data-e="ei1"/>
-<text x="615" y="588" class="yn" text-anchor="middle" data-e="ei1">Có</text>
-<polyline points="590,896 680,896" class="edge" marker-end="url(#arT)" data-e="ek2"/>
-<text x="615" y="888" class="yn" text-anchor="middle" data-e="ek2">Có</text>
-<polyline points="590,1036 680,1036" class="edge" marker-end="url(#arT)" data-e="ei2"/>
-<text x="615" y="1028" class="yn" text-anchor="middle" data-e="ei2">Có</text>
-<text x="472" y="382" class="yn no" text-anchor="middle" data-e="e4">Không</text>
-<text x="472" y="662" class="yn no" text-anchor="middle" data-e="e6">Không</text>
-<text x="472" y="962" class="yn no" text-anchor="middle" data-e="e9">Không</text>
-<text x="472" y="1102" class="yn no" text-anchor="middle" data-e="e10">Không</text>
-<text x="472" y="522" class="yn" text-anchor="middle" data-e="e5">Có</text>
-<polyline points="310,456 220,456" class="edge" marker-end="url(#arT)" data-e="esil"/>
-<text x="285" y="448" class="yn no" text-anchor="middle" data-e="esil">Không</text>
-<polyline points="130,486 130,1150" class="edge fbline" marker-end="url(#arT)" data-e="esf"/>
-<polyline points="300,1180 220,1180" class="edge fbline" marker-end="url(#arT)" data-e="euf"/>
-<polyline points="860,316 890,316" class="edge" data-e="bk1"/>
-<polyline points="860,596 890,596" class="edge" data-e="bi1"/>
-<polyline points="860,896 890,896" class="edge" data-e="bk2"/>
-<polyline points="860,1036 890,1036" class="edge" data-e="bi2"/>
-<polyline points="890,316 890,596" class="edge" data-e="bb1"/>
-<polyline points="890,596 890,896" class="edge" data-e="bb2"/>
-<polyline points="890,896 890,1036" class="edge" data-e="bb3"/>
-<polyline points="890,1036 890,1290 870,1290" class="edge" marker-end="url(#arT)" data-e="bb4"/>
-<circle cx="890" cy="596" r="3.5" class="dot"/>
-<circle cx="890" cy="896" r="3.5" class="dot"/>
-<circle cx="890" cy="1036" r="3.5" class="dot"/>
+<polyline points="450,317 450,431" class="edge" marker-end="url(#arT)" data-e="fallback"/>
+<text x="585" y="370" class="yn no" text-anchor="middle" data-e="fallback">Im lặng, phím khác hoặc lời nói không khớp</text>
 </svg>
-<figcaption>Nét đứt đỏ là đường chuyển về nhánh 1 (Tư vấn & Đặt thuốc).</figcaption>
+<figcaption>Nhánh 1 Thuốc · 2 Vaccine · 3 Lab · 4 CSKH. Nguồn nhánh IVR: scenario 3767.</figcaption>
 </figure>
+<figure id="flow-night" hidden>
+<div class="sc" data-k="night" role="group" aria-label="Tình huống To-Be ban đêm"></div><p class="out" data-o="night" aria-live="polite"></p>
+<p><a data-guide="night" href="#guide-night" hidden>Xem cách test luồng đêm</a></p>
+<svg id="svg-night" viewBox="0 0 920 515" role="img" aria-label="Luồng IVR đêm. Chọn 2 để chuyển nhóm bác sĩ tiêm chủng. Chọn 1, 3 hoặc 4 nghe thông báo rồi kết thúc. Im lặng lượt đầu kết thúc ngay. Input sai được hỏi lại một lần.">
+<defs><marker id="arN" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<g data-n="start">
+<ellipse cx="450" cy="40" rx="92" ry="22" class="term"/>
+<text x="450" y="44.0" class="lbl" text-anchor="middle">Khách gọi hotline</text>
+</g>
+<g data-n="first">
+<rect x="325.0" y="95.0" width="250" height="62" rx="9" class="step"/>
+<text x="450" y="122.0" class="lbl" text-anchor="middle">Lời chào đêm</text>
+<text x="450" y="138.0" class="sub" text-anchor="middle">Nhận phím và giọng nói ở lượt 1</text>
+</g>
+<g data-n="second">
+<rect x="325.0" y="255.0" width="250" height="62" rx="9" class="step"/>
+<text x="450" y="282.0" class="lbl" text-anchor="middle">IVR hỏi lại</text>
+<text x="450" y="298.0" class="sub" text-anchor="middle">Nhận phím và giọng nói ở lượt 2</text>
+</g>
+<polyline points="450,62 450,95" class="edge" marker-end="url(#arN)" data-e="start-first"/>
+<polyline points="450,157 450,255" class="edge" marker-end="url(#arN)" data-e="retry"/>
+<text x="550" y="205" class="yn no" text-anchor="middle" data-e="retry">Phím khác hoặc lời nói không khớp</text>
+<g data-n="first-silent">
+<rect x="25.0" y="95.0" width="210" height="62" rx="9" class="term"/>
+<text x="130" y="122.0" class="lbl" text-anchor="middle">Kết thúc ngay</text>
+<text x="130" y="138.0" class="sub" text-anchor="middle">Status: Im lặng</text>
+</g>
+<polyline points="325,126 235,126" class="edge" marker-end="url(#arN)" data-e="silence"/>
+<text x="285" y="114" class="yn no" text-anchor="middle" data-e="silence">Im lặng</text>
+<g data-n="selected-1">
+<rect x="662.0" y="95.0" width="216" height="62" rx="9" class="go"/>
+<text x="770" y="122.0" class="lbl" text-anchor="middle">Chuyển nhóm bác sĩ</text>
+<text x="770" y="138.0" class="sub" text-anchor="middle">Tiêm chủng</text>
+</g>
+<polyline points="575,126 662,126" class="edge" marker-end="url(#arN)" data-e="match-1"/>
+<text x="630" y="114" class="yn" text-anchor="middle" data-e="match-1">Khớp 2</text>
+<g data-n="selected-2">
+<rect x="662.0" y="255.0" width="216" height="62" rx="9" class="go"/>
+<text x="770" y="282.0" class="lbl" text-anchor="middle">Chuyển nhóm bác sĩ</text>
+<text x="770" y="298.0" class="sub" text-anchor="middle">Tiêm chủng</text>
+</g>
+<polyline points="575,286 662,286" class="edge" marker-end="url(#arN)" data-e="match-2"/>
+<text x="630" y="274" class="yn" text-anchor="middle" data-e="match-2">Khớp 2</text>
+<g data-n="day-services">
+<rect x="25.0" y="369.0" width="210" height="70" rx="9" class="term"/>
+<text x="130" y="392.0" class="lbl" text-anchor="middle">Phát thông báo</text>
+<text x="130" y="408.0" class="lbl" text-anchor="middle">rồi kết thúc</text>
+<text x="130" y="424.0" class="sub" text-anchor="middle">Dịch vụ ban ngày</text>
+</g>
+<polyline points="325,147 270,147 270,388 235,388" class="edge" marker-end="url(#arN)" data-e="day-1"/>
+<text x="284" y="172" class="yn" text-anchor="middle" data-e="day-1">Khớp 1, 3, 4</text>
+<polyline points="325,286 300,286 300,420 235,420" class="edge" marker-end="url(#arN)" data-e="day-2"/>
+<text x="294" y="274" class="yn" text-anchor="middle" data-e="day-2">Khớp 1, 3, 4</text>
+<g data-n="second-fallback">
+<rect x="325.0" y="431.0" width="250" height="62" rx="9" class="term"/>
+<text x="450" y="458.0" class="lbl" text-anchor="middle">Phát thông báo rồi kết thúc</text>
+<text x="450" y="474.0" class="sub" text-anchor="middle">Im lặng / Thao tác khác hướng dẫn</text>
+</g>
+<polyline points="450,317 450,431" class="edge" marker-end="url(#arN)" data-e="fallback"/>
+<text x="585" y="370" class="yn no" text-anchor="middle" data-e="fallback">Im lặng, phím khác hoặc lời nói không khớp</text>
+</svg>
+<figcaption>Chọn 2 mới chuyển nhóm bác sĩ tiêm chủng. Nguồn nhánh IVR: scenario 3817.</figcaption>
+</figure>
+</section>
 <section id="p-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
 <h2>User Guide cho BU E-commerce</h2>
 <p>Gọi thử một tình huống, kiểm bot xử lý, tìm đúng cuộc gọi trong Excel và xác định cuộc đó có góp vào metric hay không.</p>
@@ -353,7 +349,7 @@ marker path{fill:var(--line)}
 </main>
 <script>
 (function(){
-var SC={"asis": [{"n": "Bấm phím", "seq": ["as", "a1", "am", "a2", "ag", "ayes", "ak", "ago_e", "ago"], "out": "Khách bấm phím trong 15 giây, chốt theo phím và chuyển máy theo phím."}, {"n": "Không bấm phím", "seq": ["as", "a1", "am", "a2", "ag", "ano", "amiss"], "out": "Hết lời chào 15 giây mà khách chưa bấm: tính miss call LC."}], "tobe": [{"n": "Bấm phím ngay", "seq": ["start", "e1", "menu", "e2", "r1", "e3", "gk1", "ek1", "k1", "bk1", "bb1", "bb2", "bb3", "bb4", "go"], "out": "Khách bấm phím ở lượt 1, lấy theo phím và chuyển máy theo phím."}, {"n": "Im lặng", "seq": ["start", "e1", "menu", "e2", "r1", "e3", "gk1", "e4", "gs", "esil", "sil", "esf", "fb"], "out": "Khách không bấm, không nói: chốt \"Khách hàng không tương tác\", chuyển máy về nhánh 1."}, {"n": "Nói khớp menu ngay", "seq": ["start", "e1", "menu", "e2", "r1", "e3", "gk1", "e4", "gs", "e5", "gu1", "ei1", "i1", "bi1", "bb2", "bb3", "bb4", "go"], "out": "Ví dụ khách nói \"hai\" ở lượt 1, IVR khớp lựa chọn 2 và chuyển Vaccine."}, {"n": "Nói khớp menu sau khi hỏi lại", "seq": ["start", "e1", "menu", "e2", "r1", "e3", "gk1", "e4", "gs", "e5", "gu1", "e6", "rep", "e7", "r2", "e8", "gk2", "e9", "gu2", "ei2", "i2", "bi2", "bb4", "go"], "out": "Lượt 1 không khớp nên IVR hỏi lại. Lượt 2 khách nói \"ba\", IVR chuyển Lab."}, {"n": "Nói không khớp cả hai lượt", "seq": ["start", "e1", "menu", "e2", "r1", "e3", "gk1", "e4", "gs", "e5", "gu1", "e6", "rep", "e7", "r2", "e8", "gk2", "e9", "gu2", "e10", "unrec", "euf", "fb"], "out": "Lượt 2 vẫn không khớp: chốt \"Không nhận diện được\", chuyển máy về nhánh 1."}, {"n": "Bấm phím ở lượt 2", "seq": ["start", "e1", "menu", "e2", "r1", "e3", "gk1", "e4", "gs", "e5", "gu1", "e6", "rep", "e7", "r2", "e8", "gk2", "ek2", "k2", "bk2", "bb3", "bb4", "go"], "out": "Sau khi IVR nhắc lại, khách bấm phím ở lượt 2: lấy theo phím, chuyển máy theo phím."}]};
+var SC={"asis": [{"n": "Bấm phím", "seq": ["as", "a1", "am", "a2", "ag", "ayes", "ak", "ago_e", "ago"], "out": "Khách bấm phím trong 15 giây, chốt theo phím và chuyển máy theo phím."}, {"n": "Không bấm phím", "seq": ["as", "a1", "am", "a2", "ag", "ano", "amiss"], "out": "Hết lời chào 15 giây mà khách chưa bấm: tính miss call LC."}], "tobe": [{"n": "Bấm phím ngay", "seq": ["start", "start-first", "first", "match-1", "selected-1"], "case": "day-key", "out": "Bấm 1, 2, 3 hoặc 4 ở lượt 1 để chuyển tới Thuốc, Vaccine, Lab hoặc CSKH."}, {"n": "Im lặng lượt 1", "seq": ["start", "start-first", "first", "silence", "first-silent"], "case": "day-silence", "out": "Ghi Silence ở lượt 1 và chuyển về Thuốc ngay."}, {"n": "Nói khớp menu ngay", "seq": ["start", "start-first", "first", "match-1", "selected-1"], "case": "day-speech", "out": "Ví dụ khách nói “hai”, IVR chuyển Vaccine."}, {"n": "Nói khớp sau khi hỏi lại", "seq": ["start", "start-first", "first", "retry", "second", "match-2", "selected-2"], "case": "day-retry", "out": "Lượt 1 không khớp. Lượt 2 khách nói “ba”, IVR chuyển Lab."}, {"n": "Sai hoặc im lặng sau khi hỏi lại", "seq": ["start", "start-first", "first", "retry", "second", "fallback", "second-fallback"], "case": "day-fallback", "out": "Ví dụ bấm 9 rồi im lặng. IVR ghi Unrecognized ở lượt 1 và Silence ở lượt 2, rồi chuyển về Thuốc."}, {"n": "Bấm phím ở lượt 2", "seq": ["start", "start-first", "first", "retry", "second", "match-2", "selected-2"], "case": "day-retry", "out": "Sau lời nhắc, bấm phím 1–4 để chuyển theo lựa chọn."}], "night": [{"n": "Chọn 2 ở lượt 1", "seq": ["start", "start-first", "first", "match-1", "selected-1"], "case": "night", "out": "Bấm 2 hoặc nói “hai” để chuyển nhóm bác sĩ tiêm chủng."}, {"n": "Chọn 1, 3 hoặc 4 ở lượt 1", "seq": ["start", "start-first", "first", "day-1", "day-services"], "case": "night", "out": "IVR báo các nhóm dịch vụ ban ngày rồi kết thúc."}, {"n": "Im lặng lượt 1", "seq": ["start", "start-first", "first", "silence", "first-silent"], "case": "night", "out": "IVR ghi Im lặng và kết thúc ngay."}, {"n": "Chọn 2 sau khi hỏi lại", "seq": ["start", "start-first", "first", "retry", "second", "match-2", "selected-2"], "case": "night", "out": "IVR hỏi lại sau input sai. Khách chọn 2 ở lượt 2 và được chuyển nhóm bác sĩ tiêm chủng."}, {"n": "Chọn 1, 3 hoặc 4 sau khi hỏi lại", "seq": ["start", "start-first", "first", "retry", "second", "day-2", "day-services"], "case": "night", "out": "Chọn nhóm dịch vụ ban ngày ở lượt 2. IVR phát thông báo rồi kết thúc."}, {"n": "Sai hoặc im lặng sau khi hỏi lại", "seq": ["start", "start-first", "first", "retry", "second", "fallback", "second-fallback"], "case": "night", "out": "IVR ghi Im lặng hoặc Thao tác khác hướng dẫn, phát thông báo rồi kết thúc."}]};
 var r=document.documentElement,bs=document.querySelectorAll('.tg button');
 function set(t){r.setAttribute('data-theme',t);bs.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.t===t?'true':'false')});}
 var t='light';try{var v=localStorage.getItem('ivr-theme');if(v==='dark'||v==='light')t=v;}catch(e){}
@@ -397,10 +393,9 @@ function play(k,i){
     timers[k].push(setTimeout(function(){mark(sv,id);},j*260));
   });
   var done=function(){out.textContent=it.out;};
-  if(k==='tobe'){
-    var cases=['day-key','day-silence','day-speech','day-retry','day-fallback','day-retry'];
-    var link=document.getElementById('tobe-guide-link');
-    link.href='#guide-'+cases[i];
+  if(it.case){
+    var link=document.querySelector('[data-guide="'+k+'"]');
+    link.href='#guide-'+it.case;
     link.hidden=false;
   }
   if(calm)done();else timers[k].push(setTimeout(done,it.seq.length*260));
@@ -410,10 +405,20 @@ Object.keys(SC).forEach(function(k){
   out.textContent='Chọn một tình huống để xem cuộc gọi đi qua những bước nào.';
   var all=document.createElement('button');all.type='button';all.textContent='Toàn bộ luồng';all.setAttribute('aria-pressed','true');box.appendChild(all);
   var btns=[all];
-  all.addEventListener('click',function(){clear(k);btns.forEach(function(b){b.setAttribute('aria-pressed',b===all?'true':'false');});out.textContent='Chọn một tình huống để xem cuộc gọi đi qua những bước nào.';if(k==='tobe')document.getElementById('tobe-guide-link').hidden=true;});
+  all.addEventListener('click',function(){clear(k);btns.forEach(function(b){b.setAttribute('aria-pressed',b===all?'true':'false');});out.textContent='Chọn một tình huống để xem cuộc gọi đi qua những bước nào.';var link=document.querySelector('[data-guide="'+k+'"]');if(link)link.hidden=true;});
   SC[k].forEach(function(it,i){
     var b=document.createElement('button');b.type='button';b.textContent=it.n;b.setAttribute('aria-pressed','false');box.appendChild(b);btns.push(b);
     b.addEventListener('click',function(){btns.forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});play(k,i);});
+  });
+});
+var shifts=document.querySelectorAll('[data-shift]');
+shifts.forEach(function(button){
+  button.addEventListener('click',function(){
+    shifts.forEach(function(option){
+      var selected=option===button;
+      option.setAttribute('aria-pressed',String(selected));
+      document.getElementById(option.getAttribute('aria-controls')).hidden=!selected;
+    });
   });
 });
 })();
