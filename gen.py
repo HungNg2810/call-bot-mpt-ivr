@@ -34,9 +34,9 @@ cx=450; LX=130; RX=770
 ell(cx,42,92,22,[L('Khách gọi hotline')],i='as')
 rect(cx,124,470,56,[L('IVR phát lời chào và menu'),S('Phím 1 Tư vấn & Đặt thuốc · 2 Tiêm chủng · 3 Xét nghiệm · 4 Góp ý')],i='am')
 diamond(cx,250,280,100,[L('Khách có bấm phím?'),S('trong 15 giây')],i='ag')
-rect(RX,250,180,56,[L('Chốt theo phím bấm'),S('Phím 1, 2, 3 hoặc 4')],'res',i='ak')
-rect(RX,400,200,60,[L('Chuyển máy theo phím'),S('Phím 1, 2, 3, 4')],'go',i='ago')
-rect(cx,400,300,64,[L('Kết thúc: tính miss call LC'),S('hết lời chào mà khách chưa bấm')],'fb',i='amiss')
+rect(RX,250,180,56,[L('Ghi nhận lựa chọn'),S('Phím 1, 2, 3 hoặc 4')],'res',i='ak')
+rect(RX,400,200,60,[L('Chuyển máy theo lựa chọn'),S('Phím 1, 2, 3, 4')],'go',i='ago')
+rect(cx,400,300,64,[L('Ghi nhận cuộc gọi nhỡ'),S('Hết lời chào, khách chưa bấm phím')],'fb',i='amiss')
 line([(cx,64),(cx,96)],e='a1'); line([(cx,152),(cx,200)],e='a2')
 line([(cx+140,250),(RX-90,250)],e='ayes'); lab(cx+165,242,'Có',e='ayes')
 line([(cx,300),(cx,368)],e='ano'); lab(cx+22,336,'Không','yn no',e='ano')
@@ -46,8 +46,8 @@ import json
 
 SCN={
  'asis':[
-  {'n':'Bấm phím','seq':['as','a1','am','a2','ag','ayes','ak','ago_e','ago'],'out':'Khách bấm phím trong 15 giây, chốt theo phím và chuyển máy theo phím.'},
-  {'n':'Không bấm phím','seq':['as','a1','am','a2','ag','ano','amiss'],'out':'Hết lời chào 15 giây mà khách chưa bấm: tính miss call LC.'}]}
+  {'n':'Bấm phím','seq':['as','a1','am','a2','ag','ayes','ak','ago_e','ago'],'out':'Khách bấm phím 1–4 trong 15 giây kể từ lúc gọi vào. IVR chuyển máy theo lựa chọn.'},
+  {'n':'Không bấm phím','seq':['as','a1','am','a2','ag','ano','amiss'],'out':'Nếu khách chưa bấm phím khi hết lời chào, hệ thống ghi nhận cuộc gọi nhỡ.'}]}
 JS = r'''<script>
 (function(){
 var SC=__SC__;
@@ -262,14 +262,15 @@ marker path{{fill:var(--line)}}
 <body>
 <main>
 <div class="top"><div><h1>Luồng IVR của Callbot</h1>
-<p class="lead">Hotline Long Châu 1800 6928 đang sử dụng IVR bấm phím. IVR Giọng nói đang chuẩn bị triển khai. Khách có thể nói số lựa chọn hoặc bấm phím ngay khi lời chào đang phát.</p>
+<p class="lead">Hotline Long Châu 1800 6928 đang sử dụng IVR bấm phím. IVR Giọng nói đang chuẩn bị triển khai. Với IVR Giọng nói, khách có thể bấm phím hoặc nói ngay khi lời chào đang phát.</p>
 <div class="cmp"><table>
 <thead><tr><th>Tình huống</th><th>IVR bấm phím</th><th>IVR Giọng nói (ban ngày)</th></tr></thead>
 <tbody>
-<tr><td>Khách bấm phím</td><td>Chuyển máy theo phím.</td><td>Phím 1–4 chuyển theo lựa chọn. Phím khác ở lượt đầu dẫn tới bước hỏi lại.</td></tr>
-<tr><td>Khách im lặng lượt 1</td><td>Hết lời chào 15 giây mà chưa bấm thì tính miss call LC.</td><td>Ghi Silence và chuyển về Thuốc ngay.</td></tr>
-<tr><td>Khách nói</td><td>Không nhận giọng nói.</td><td>IVR dò từ hoặc chữ số tương ứng với lựa chọn 1–4. Không khớp ở lượt 1 thì hỏi lại một lần.</td></tr>
-<tr><td>Lượt 2 sai hoặc im lặng</td><td>Không có bước này.</td><td>Ghi Unrecognized hoặc Silence và chuyển về Thuốc.</td></tr>
+<tr><td>Khách bấm phím 1–4</td><td>Chuyển máy theo lựa chọn.</td><td>Chuyển máy theo lựa chọn.</td></tr>
+<tr><td>Khách im lặng ở lượt đầu</td><td>Ghi nhận cuộc gọi nhỡ nếu khách chưa bấm phím khi hết lời chào.</td><td>Chuyển vào nhánh Thuốc.</td></tr>
+<tr><td>Khách nói</td><td>Chỉ nhận phím bấm.</td><td>Chuyển theo lựa chọn nếu lời nói khớp từ hoặc số trong menu.</td></tr>
+<tr><td>Khách bấm phím ngoài menu hoặc nói không khớp ở lượt đầu</td><td>Chưa xác minh với phím ngoài menu.</td><td>IVR hỏi lại một lần.</td></tr>
+<tr><td>Sau khi IVR hỏi lại, khách im lặng hoặc vẫn chọn ngoài menu</td><td>Không có lượt hỏi lại.</td><td>Chuyển vào nhánh Thuốc.</td></tr>
 </tbody></table></div></div>
 <div class="tg" role="group" aria-label="Giao diện"><button type="button" data-t="light" aria-pressed="true">Sáng</button><button type="button" data-t="dark" aria-pressed="false">Tối</button></div></div>
 <div class="tabs" role="tablist" aria-label="Luồng">
@@ -278,11 +279,11 @@ marker path{{fill:var(--line)}}
 </div>
 <figure id="p-asis" role="tabpanel" aria-labelledby="tab-asis">
 <div class="sc" data-k="asis" role="group" aria-label="Tình huống As-Is"></div><p class="out" data-o="asis" aria-live="polite"></p>
-<svg id="svg-asis" viewBox="0 0 920 450" role="img" aria-label="Luồng As-Is: khách nghe lời chào và menu; bấm phím trong 15 giây thì chuyển máy theo phím; không bấm thì tính miss call LC.">
+<svg id="svg-asis" viewBox="0 0 920 450" role="img" aria-label="IVR phát lời chào và menu. Khách bấm phím 1–4 thì được chuyển máy theo lựa chọn. Nếu khách chưa bấm phím khi hết lời chào, hệ thống ghi nhận cuộc gọi nhỡ.">
 <defs><marker id="arA" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>
 {svg_asis}
 </svg>
-<figcaption>Luồng hiện tại của tổng đài bấm phím. Khách không bấm phím sau khi hết lời chào 15 giây thì tính miss call LC.</figcaption>
+<figcaption>Thời gian nhận phím là 15 giây kể từ lúc khách gọi vào. Nếu khách chưa bấm phím khi hết lời chào, hệ thống ghi nhận cuộc gọi nhỡ.</figcaption>
 </figure>
 <section id="p-tobe" role="tabpanel" aria-labelledby="tab-tobe" hidden>
 <div id="archify-viewer" aria-label="Sơ đồ To-Be">
@@ -297,12 +298,12 @@ marker path{{fill:var(--line)}}
 </div>
 </div>
 <section class="archify-panel" id="tobe-day" aria-label="Luồng ngày">
-<p class="shift-note">Khách gọi vào → IVR phát lời chào ngày, và khách có thể bấm phím hoặc nói từ/số menu ngay trong lúc lời chào đang phát.</p>
-<iframe data-src="preview/callbot-day-bu.html" title="Sơ đồ Callbot ban ngày (bản BU)" allowfullscreen></iframe>
+<p class="shift-note">IVR phát lời chào khi khách gọi vào. Khách có thể bấm phím hoặc nói ngay lúc đó. Trước khi chuyển máy, IVR phát lời chào của nhánh tiếp nhận.</p>
+<iframe data-src="preview/callbot-day-bu.html" title="Sơ đồ IVR Giọng nói ban ngày" allowfullscreen></iframe>
 </section>
 <section class="archify-panel" id="tobe-night" aria-label="Luồng đêm" hidden>
-<p class="shift-note">Khách gọi vào → IVR phát lời chào đêm, và khách có thể bấm phím hoặc nói từ/số menu ngay trong lúc lời chào đang phát.</p>
-<iframe data-src="archify/callbot-archify-dem.html" title="Sơ đồ tương tác Callbot ban đêm" allowfullscreen></iframe>
+<p class="shift-note">IVR phát lời chào khi khách gọi vào. Khách có thể bấm phím hoặc nói ngay lúc đó. Chọn Tiêm chủng để được chuyển đến nhóm bác sĩ tiêm chủng.</p>
+<iframe data-src="archify/callbot-archify-dem.html" title="Sơ đồ IVR Giọng nói ban đêm" allowfullscreen></iframe>
 </section>
 </div>
 </section>
