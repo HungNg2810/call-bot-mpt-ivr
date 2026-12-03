@@ -1,0 +1,195 @@
+{
+  "schema_version": 1,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Callbot ban ngày · Luồng gọi thử",
+    "quality_profile": "showcase",
+    "viewBox": [
+      760,
+      480
+    ],
+    "views": [
+      {
+        "id": "chon-ngay",
+        "label": "Khớp menu ở lượt 1",
+        "focus": [
+          "scenario-start",
+          "luot-mot",
+          "chuyen-som"
+        ],
+        "note": "Cuộc gọi vào, IVR phát lời chào và nhận phím/giọng nói trong cùng bước. Nếu khớp 1–4, chọn line tương ứng."
+      },
+      {
+        "id": "im-lang-ngay",
+        "label": "Im lặng lượt 1",
+        "focus": [
+          "scenario-start",
+          "luot-mot",
+          "im-lang-dau"
+        ],
+        "note": "IVR ghi Silence và chọn Thuốc ngay."
+      },
+      {
+        "id": "hoi-lai-dung",
+        "label": "Khớp menu ở lượt 2",
+        "focus": [
+          "scenario-start",
+          "luot-mot",
+          "luot-hai",
+          "chuyen-sau"
+        ],
+        "note": "Lượt đầu chưa khớp nên IVR phát lời nhắc và tiếp tục nhận phím/giọng nói."
+      },
+      {
+        "id": "hoi-lai-sai",
+        "label": "Lượt 2 sai hoặc im lặng",
+        "focus": [
+          "scenario-start",
+          "luot-mot",
+          "luot-hai",
+          "ket-thuc-luot-hai"
+        ],
+        "note": "Lượt 2 ghi Silence nếu im lặng hoặc Unrecognized nếu chưa khớp. Cả hai cùng chọn Thuốc."
+      }
+    ],
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "lanes": [
+    {
+      "id": "entry",
+      "label": "Cuộc gọi vào"
+    },
+    {
+      "id": "ivr",
+      "label": "IVR"
+    },
+    {
+      "id": "route",
+      "label": "Line"
+    }
+  ],
+  "mainPath": [
+    "scenario-start",
+    "luot-mot",
+    "chuyen-som"
+  ],
+  "nodes": [
+    {
+      "id": "scenario-start",
+      "lane": "entry",
+      "col": 1,
+      "type": "frontend",
+      "label": "Khách gọi vào",
+      "sublabel": "Scenario Start",
+      "width": 133
+    },
+    {
+      "id": "luot-mot",
+      "lane": "ivr",
+      "col": 1,
+      "type": "frontend",
+      "label": "Phát lời chào ngày",
+      "sublabel": "Nhận phím và lời nói khi phát",
+      "width": 170
+    },
+    {
+      "id": "luot-hai",
+      "lane": "ivr",
+      "col": 4,
+      "type": "frontend",
+      "label": "Phát lời nhắc lượt 2",
+      "sublabel": "Nhận phím và lời nói khi phát",
+      "width": 169
+    },
+    {
+      "id": "chuyen-som",
+      "lane": "route",
+      "col": 1,
+      "type": "backend",
+      "label": "Line theo lựa chọn",
+      "sublabel": "Thuốc · Vaccine · Lab · CSKH",
+      "width": 147
+    },
+    {
+      "id": "chuyen-sau",
+      "lane": "route",
+      "col": 4,
+      "type": "backend",
+      "label": "Line theo lựa chọn",
+      "sublabel": "Thuốc · Vaccine · Lab · CSKH",
+      "width": 145
+    },
+    {
+      "id": "im-lang-dau",
+      "lane": "route",
+      "col": 0,
+      "type": "external",
+      "label": "Line Thuốc",
+      "sublabel": "Silence lượt 1",
+      "width": 88
+    },
+    {
+      "id": "ket-thuc-luot-hai",
+      "lane": "route",
+      "col": 5,
+      "type": "external",
+      "label": "Line Thuốc",
+      "sublabel": "Kết quả lượt 2",
+      "width": 88
+    }
+  ],
+  "edges": [
+    {
+      "id": "start-gather",
+      "from": "scenario-start",
+      "to": "luot-mot",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "role": "main"
+    },
+    {
+      "id": "hoi-lai",
+      "from": "luot-mot",
+      "to": "luot-hai",
+      "label": "Không khớp",
+      "role": "branch"
+    },
+    {
+      "id": "khop-mot",
+      "from": "luot-mot",
+      "to": "chuyen-som",
+      "label": "Khớp 1–4",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "role": "main"
+    },
+    {
+      "id": "khop-hai",
+      "from": "luot-hai",
+      "to": "chuyen-sau",
+      "label": "Khớp 1–4",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "im-lang",
+      "from": "luot-mot",
+      "to": "im-lang-dau",
+      "label": "Im lặng",
+      "fromSide": "left",
+      "toSide": "top",
+      "role": "branch"
+    },
+    {
+      "id": "khong-khop",
+      "from": "luot-hai",
+      "to": "ket-thuc-luot-hai",
+      "label": "Sai / im lặng",
+      "fromSide": "right",
+      "toSide": "top",
+      "role": "branch"
+    }
+  ]
+}

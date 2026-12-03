@@ -41,6 +41,10 @@ ol{padding-left:21px;margin:7px 0 10px}
 .expand{border:0;background:transparent;color:var(--accent);padding:5px;font-size:14px;font-weight:650}
 .frames{background:var(--paper)}
 .handoff{border-top:1px solid var(--line);color:var(--muted);font-size:14px;margin:0;padding:9px 12px}
+.metric-demo{margin:22px 0 0;border-top:1px solid var(--line);padding-top:16px}
+.metric-demo h2{font-size:21px;margin:0 0 10px}
+.metric-demo li{margin:0 0 8px}
+.metric-demo pre{overflow-x:auto;margin:6px 0 10px;padding:9px 12px;background:var(--quiet);border:1px solid var(--line);border-radius:6px;font-size:13px}
 iframe{display:block;width:100%;border:0;aspect-ratio:760/480}
 [hidden]{display:none!important}
 body.expanded{overflow:hidden}
@@ -64,7 +68,7 @@ body.expanded{overflow:hidden}
 <button type="button" data-shift="night" aria-controls="frame-night" aria-pressed="false">Ban đêm · 22:00–08:00</button>
 </div>
 <section class="greeting" aria-labelledby="greeting-title">
-<h2 id="greeting-title">Scenario Start → Khởi tạo biến → Phát lời chào ngày</h2>
+<h2 id="greeting-title">Khách gọi vào → IVR phát lời chào ngày</h2>
 <p>Trong lúc lời chào đang phát, khách có thể bấm phím hoặc nói số menu. IVR chọn nhánh theo phím hoặc từ/số khớp menu.</p>
 </section>
 <div class="workspace">
@@ -72,7 +76,7 @@ body.expanded{overflow:hidden}
 <label for="case">Tình huống</label>
 <select id="case">
 <option selected>Toàn bộ luồng</option>
-<option>Bấm 2 hoặc nói “hai”</option>
+<option>Bấm 2 khi lời chào đang phát</option>
 <option>Chọn 1, 3 hoặc 4</option>
 <option>Im lặng ở lượt đầu</option>
 <option>Bấm 9 rồi chọn 2</option>
@@ -94,6 +98,7 @@ body.expanded{overflow:hidden}
 </ol>
 <a id="guide-link" href="../#guide-day-fallback">Mở phần đối soát trong User Guide</a>
 </details>
+<a id="m04-link" href="#m04" hidden>Tự tính M04 trong Excel</a>
 </div>
 </div>
 <section class="viewer" id="viewer" aria-labelledby="diagram-title">
@@ -102,18 +107,34 @@ body.expanded{overflow:hidden}
 <button type="button" class="expand" id="expand" aria-pressed="false">Phóng to</button>
 </div>
 <div class="frames">
-<iframe id="frame-day" title="Sơ đồ Callbot ban ngày theo scenario 3767" src="callbot-day-3767.html?theme=light&amp;embed=1" allowfullscreen></iframe>
+<iframe id="frame-day" title="Sơ đồ gọi thử Callbot ban ngày" src="callbot-day-bu.html?theme=light&amp;embed=1" allowfullscreen></iframe>
 <iframe id="frame-night" title="Sơ đồ Callbot ban đêm" src="../archify/callbot-archify-dem.html?theme=light&amp;embed=1" allowfullscreen hidden></iframe>
 </div>
-<p class="handoff" id="day-handoff">Sau khi chọn line: phát <strong>lời chào khi vào line</strong> → gán <code>reports.line</code> → <code>ConnectCallTo</code>.</p>
+<p class="handoff" id="day-handoff">Sau khi chọn line, IVR phát <strong>lời chào khi vào line</strong> rồi chuyển máy. <a href="callbot-day-3767.html">Xem sơ đồ kỹ thuật</a></p>
+</section>
+<section class="metric-demo" id="m04" aria-labelledby="m04-title" hidden>
+<h2 id="m04-title">M04 · Đếm cuộc có phím bấm</h2>
+<ol>
+<li><strong>Gọi thử.</strong> Gọi trong ca ngày. Bấm <kbd>2</kbd> khi lời chào còn phát. Kỳ vọng nghe lời chào vào line và được chuyển đến Vaccine. Ghi giờ gọi và mã cuộc để dò lại.</li>
+<li><strong>Kiểm dashboard.</strong> Chọn cùng môi trường, kỳ, hotline và phạm vi nhánh. Ghi giá trị M04 rồi export. Nếu có snapshot trước test, giữ cùng bộ lọc khi so.</li>
+<li><strong>Tìm cuộc trong export.</strong> Mở <em>Chi tiết hội thoại</em> và dò theo mã cuộc. Kiểm <code>Key 1 = 2</code>, <code>Intent 1 = Phím 2 (Vaccine)</code> và <code>Line = FVAC_ECOM_CALL_IN</code>. Case này chốt ngay lượt 1 nên không cần <code>Key 2</code>.</li>
+<li><strong>Xác định tử và mẫu.</strong> Theo cách đối soát mẫu DEV, mẫu là số hội thoại bot thuộc phạm vi đã chọn. Tử là số cuộc trong mẫu có <code>Key 1</code> hoặc <code>Key 2</code>, đếm mỗi cuộc một lần. Cuộc test này góp <strong>+1 tử và +1 mẫu</strong> nếu có mặt trong tập hội thoại DEV.</li>
+</ol>
+<h3>Nhập công thức trong Excel</h3>
+<p>Trên sheet làm việc, sao chép mỗi hội thoại bot hợp lệ một dòng trong đúng phạm vi đối soát. Đặt cột A là mã cuộc, B là <code>Key 1</code>, C là <code>Key 2</code>, D là <code>Vào mẫu M04</code> và E là <code>Vào tử M04</code>. Điền <code>1</code> ở cột D cho mỗi dòng đã xác nhận thuộc mẫu.</p>
+<p>Dán vào ô <strong>E2</strong> rồi kéo xuống hết dữ liệu. Phím <code>0</code> vẫn được tính là có phím.</p>
+<pre><code>=IF(D2=1,IF(OR(LEN(TRIM(B2&amp;""))&gt;0,LEN(TRIM(C2&amp;""))&gt;0),1,0),0)</code></pre>
+<p>Ví dụ file có 11 dòng, từ dòng 2 đến dòng 12. Nhập <code>=SUM(E2:E12)</code> để lấy tử và <code>=SUM(D2:D12)</code> để lấy mẫu. Tính tỷ lệ rồi định dạng ô là phần trăm.</p>
+<pre><code>=IF(SUM(D2:D12)=0,"",SUM(E2:E12)/SUM(D2:D12))</code></pre>
+<p><strong>Ví dụ giả lập.</strong> Trước test có 4 cuộc có Key trên 10 hội thoại, tức 40%. Nếu chỉ thêm cuộc test bấm 2, kết quả là 5/11, tức 45,5% khi làm tròn một chữ số. Nếu có cuộc khác phát sinh, đối chiếu đóng góp của riêng dòng test trước khi giải thích thay đổi trên dashboard.</p>
 </section>
 </main>
 <script>
 const cases = [
   {
-    input: 'Gọi hotline. Khi lời chào đang phát, thử bấm 2 ở một cuộc và nói “hai” ở một cuộc khác.',
-    day: ['Chuyển đến Vaccine','Phím 2 và transcript chứa “hai” hoặc “2” đi cùng một nhánh. Cả hai đều ghi Phím 2 (Vaccine).','So hai cuộc, một cuộc bấm và một cuộc nói. Đọc Key 1 và Transcript 1 để phân biệt kiểu nhập.','chon-ngay','day-speech'],
-    night: ['Chuyển đến nhóm bác sĩ tiêm chủng','Phím 2 và transcript chứa “hai” hoặc “2” ghi Phím 2 - FVAC_DOCTOR. IVR phát thông báo rồi chuyển máy.','Đối chiếu status trong log. Hai kiểu nhập cùng dùng một status ở ca đêm.','chon-ngay','night']
+    input: 'Gọi hotline và bấm 2 khi lời chào còn đang phát. Giữ máy để nghe thông báo trước khi chuyển.',
+    day: ['Chuyển đến Vaccine','IVR ghi Phím 2 (Vaccine) ở lượt đầu, phát lời chào vào line rồi chuyển Vaccine.','Đối chiếu Key 1 = 2, Intent 1 và Line trong export.','chon-ngay','day-key'],
+    night: ['Chuyển đến nhóm bác sĩ tiêm chủng','IVR ghi Phím 2 - FVAC_DOCTOR, phát thông báo rồi chuyển máy.','Đối chiếu status trong log.','chon-ngay','night']
   },
   {
     input: 'Gọi hotline. Khi lời chào đang phát, thử phím 1, 3 và 4 ở ba cuộc riêng.',
@@ -148,7 +169,7 @@ const casePicker=get('case');
 let selected=casePicker.selectedIndex-1;
 const frames={day:get('frame-day'),night:get('frame-night')};
 const viewer=get('viewer'), expand=get('expand');
-const background=[...document.querySelectorAll('.top,header,.shift,.greeting,.workspace')];
+const background=[...document.querySelectorAll('.top,header,.shift,.greeting,.workspace,.metric-demo')];
 function selectChapter(){
   const archify=frames[shift].contentWindow?.Archify;
   if(!archify?.guidedViews || !archify.view)return;
@@ -165,8 +186,11 @@ function selectChapter(){
 }
 function render(){
   const night=shift==='night';
-  get('greeting-title').textContent=night?'Scenario Start → Phát lời chào đêm':'Scenario Start → Khởi tạo biến → Phát lời chào ngày';
+  get('greeting-title').textContent=night?'Khách gọi vào → IVR phát lời chào đêm':'Khách gọi vào → IVR phát lời chào ngày';
   get('day-handoff').hidden=night;
+  const showM04=!night&&selected===0;
+  get('m04').hidden=!showM04;
+  get('m04-link').hidden=!showM04;
   const item=cases[selected];
   get('test').hidden=!item;
   if(item){
@@ -208,6 +232,10 @@ Object.values(frames).forEach(frame=>frame.addEventListener('load',()=>{
 }));
 expand.addEventListener('click',()=>setExpanded(!viewer.classList.contains('is-expanded')));
 document.addEventListener('keydown',onEscape);
+if(location.hash==='#m04'){
+  casePicker.selectedIndex=1;
+  selected=0;
+}
 render();
 </script>
 </body>
