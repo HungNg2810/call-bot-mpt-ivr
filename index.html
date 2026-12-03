@@ -108,16 +108,35 @@ h1{font-size:26px;line-height:1.25;letter-spacing:-.02em;margin:0 0 6px;font-wei
 .stage-title{font-size:16px;font-weight:700;margin:0}
 .stage-sub{font-size:13px;color:var(--muted);margin:0}
 
+.sc-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
 .sc-pills{display:flex;flex-wrap:wrap;gap:7px}
 .sc-pills button{font:500 12.5px var(--font);color:var(--ink);background:var(--surface);border:1px solid var(--border-strong);border-radius:999px;padding:6px 13px;cursor:pointer;transition:.15s}
 .sc-pills button:hover{border-color:var(--brand);color:var(--brand)}
 .sc-pills button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
 
-.sc-banner{margin-top:11px;padding:9px 13px;border-radius:10px;background:var(--brand-soft);border:1px solid var(--brand-border);color:var(--ink);font-size:13.5px;min-height:40px;display:flex;align-items:center;gap:8px}
-.sc-banner-dot{width:8px;height:8px;border-radius:50%;background:var(--brand);flex:none}
+.play-btn{display:inline-flex;align-items:center;gap:6px;font:600 12.5px var(--font);color:var(--brand);background:var(--brand-soft);border:1px solid var(--brand-border);border-radius:999px;padding:6px 13px;cursor:pointer;transition:.15s;flex:none}
+.play-btn:hover{background:var(--brand);color:#fff;border-color:var(--brand)}
+.play-btn[aria-pressed="true"]{background:var(--brand);color:#fff;border-color:var(--brand)}
 
-.canvas-wrap{position:relative;padding:16px 14px 12px;overflow-x:auto}
+.sc-banner{position:relative;overflow:hidden;margin-top:11px;padding:9px 13px;border-radius:10px;background:var(--brand-soft);border:1px solid var(--brand-border);color:var(--ink);font-size:13.5px;min-height:40px;display:flex;align-items:center;gap:8px}
+.sc-banner-dot{width:8px;height:8px;border-radius:50%;background:var(--brand);flex:none}
+.sc-prog{position:absolute;left:0;bottom:0;height:2.5px;width:0;background:var(--brand);transition:width .2s linear}
+
+.canvas-wrap{position:relative;padding:18px 14px 56px;overflow:auto}
+.canvas-inner{transform-origin:top center;transition:transform .18s ease}
 svg.flow{display:block;margin:0 auto;width:100%;max-width:980px;min-width:700px;height:auto}
+
+/* Minimal Vietnamese Canvas Dock */
+.canvas-dock{position:sticky;bottom:10px;left:100%;width:fit-content;margin-left:auto;margin-top:8px;display:inline-flex;align-items:center;gap:2px;background:var(--surface);border:1px solid var(--border-strong);border-radius:11px;padding:4px;box-shadow:0 6px 20px rgba(15,23,42,.12);z-index:5}
+.canvas-dock button{font:600 12px var(--font);color:var(--muted);background:transparent;border:0;border-radius:7px;padding:5px 9px;cursor:pointer;transition:.12s}
+.canvas-dock button:hover{background:var(--surface-2);color:var(--ink)}
+.canvas-dock .dock-sep{width:1px;height:16px;background:var(--border);margin:0 3px}
+.canvas-dock .zoom-val{font:600 12px var(--font);color:var(--ink);min-width:42px;text-align:center;user-select:none}
+
+/* Fullscreen Stage Mode */
+.stage.is-fs{position:fixed;inset:0;z-index:40;margin:0;border-radius:0;border:0;display:flex;flex-direction:column;background:var(--surface)}
+.stage.is-fs .canvas-wrap{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}
+body.fs-lock{overflow:hidden}
 
 /* Hover Tooltip */
 .tip{position:fixed;z-index:50;pointer-events:none;max-width:290px;background:var(--surface);color:var(--ink);border:1px solid var(--brand-border);border-radius:12px;padding:10px 13px;box-shadow:0 12px 32px rgba(15,23,42,.14);opacity:0;transform:translateY(4px);transition:opacity .15s ease,transform .15s ease;font-size:12.5px;line-height:1.45}
@@ -139,12 +158,14 @@ svg.flow{display:block;margin:0 auto;width:100%;max-width:980px;min-width:700px;
 .lane-rect{fill:var(--lane-bg);stroke:var(--lane-border);stroke-width:1.2;stroke-dasharray:5 5;rx:12}
 .lane-title{font:700 11px var(--font);fill:var(--subtle);letter-spacing:.04em;text-transform:uppercase}
 .node-rect{stroke-width:1.6;rx:11;transition:opacity .2s,stroke-width .2s,filter .2s}
-svg.flow [data-n]{cursor:pointer}
-svg.flow [data-e]{cursor:pointer}
-svg.flow [data-n]:hover .node-rect{stroke:var(--brand);stroke-width:2.5;filter:drop-shadow(0 6px 14px rgba(18,80,220,.16))}
-svg.flow [data-e]:hover .edge-path{stroke:var(--brand);stroke-width:2.6}
+svg.flow [data-n]{cursor:pointer;transition:opacity .2s,transform .18s ease}
+svg.flow [data-e]{cursor:pointer;transition:opacity .2s}
+svg.flow [data-n]:hover{transform:translateY(-2px)}
+svg.flow [data-n]:hover .node-rect{stroke:var(--brand);stroke-width:2.6;filter:drop-shadow(0 8px 16px rgba(18,80,220,.18))}
+svg.flow [data-e]:hover .edge-path{stroke:var(--brand);stroke-width:2.8;stroke-dasharray:8 5;animation:flowDash .75s linear infinite}
 svg.flow [data-e]:hover .edge-pill-bg{stroke:var(--brand);fill:var(--brand-soft)}
 svg.flow [data-e]:hover .edge-pill-txt{fill:var(--brand)}
+@keyframes flowDash{to{stroke-dashoffset:-26}}
 .n-entry .node-rect{fill:var(--surface);stroke:var(--border-strong)}
 .n-ivr .node-rect{fill:var(--brand-soft);stroke:var(--brand)}
 .n-ok .node-rect{fill:var(--green-soft);stroke:var(--green)}
@@ -161,13 +182,17 @@ svg.flow [data-e]:hover .edge-pill-txt{fill:var(--brand)}
 .edge-pill-txt.fb{fill:var(--amber)}
 .edge-pill-txt.end{fill:var(--rose)}
 
-/* Interactive Highlight */
-svg.flow.dim [data-n],svg.flow.dim [data-e]{opacity:.2}
+/* Interactive Highlight + Animated Flow */
+svg.flow.dim [data-n],svg.flow.dim [data-e]{opacity:.18}
 svg.flow.dim [data-n].on,svg.flow.dim [data-e].on{opacity:1}
-svg.flow [data-n].on .node-rect{stroke:var(--brand);stroke-width:2.8}
-svg.flow [data-e].on .edge-path{stroke:var(--brand);stroke-width:2.8}
+svg.flow [data-n].on .node-rect{stroke:var(--brand);stroke-width:2.8;filter:drop-shadow(0 6px 14px rgba(18,80,220,.16))}
+svg.flow [data-e].on .edge-path{stroke:var(--brand);stroke-width:2.8;stroke-dasharray:8 5;animation:flowDash .8s linear infinite}
 svg.flow [data-e].on .edge-pill-bg{stroke:var(--brand);fill:var(--brand-soft)}
 svg.flow [data-e].on .edge-pill-txt{fill:var(--brand)}
+@media (prefers-reduced-motion:reduce){
+  svg.flow [data-e].on .edge-path,svg.flow [data-e]:hover .edge-path{animation:none}
+  svg.flow [data-n]:hover{transform:none}
+}
 
 /* Comparison Table Section */
 .section-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 12px}
@@ -253,10 +278,14 @@ svg.flow [data-e].on .edge-pill-txt{fill:var(--brand)}
         <h2 class="stage-title">IVR Giọng nói · Ban ngày (08:00 đến trước 22:00)</h2>
         <p class="stage-sub">Menu: 1 Tư vấn &amp; Đặt thuốc · 2 Tiêm chủng · 3 Xét nghiệm · 4 Góp ý</p>
       </div>
-      <div class="sc-pills" data-sc="day" role="group" aria-label="Tình huống ban ngày"></div>
-      <div class="sc-banner" aria-live="polite"><span class="sc-banner-dot"></span><span data-out="day"></span></div>
+      <div class="sc-row">
+        <div class="sc-pills" data-sc="day" role="group" aria-label="Tình huống ban ngày"></div>
+        <button type="button" class="play-btn" data-play="day" aria-pressed="false">▶ Chạy từng bước</button>
+      </div>
+      <div class="sc-banner" aria-live="polite"><span class="sc-banner-dot"></span><span data-out="day"></span><span class="sc-prog" data-prog="day"></span></div>
     </div>
-    <div class="canvas-wrap">
+    <div class="canvas-wrap" data-wrap="day">
+      <div class="canvas-inner" data-inner="day">
       <svg id="svg-day" class="flow" viewBox="0 0 960 470" role="img" aria-label="Sơ đồ luồng IVR Giọng nói ban ngày">
         <defs>
           <marker id="ar-day" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="var(--edge)"/></marker>
@@ -340,6 +369,15 @@ svg.flow [data-e].on .edge-pill-txt{fill:var(--brand)}
           <text x="848" y="400" text-anchor="middle" class="n-sub">Mặc định (không rớt)</text>
         </g>
       </svg>
+      </div>
+      <div class="canvas-dock" data-dock="day" role="group" aria-label="Điều khiển sơ đồ">
+        <button type="button" data-act="out" title="Thu nhỏ">−</button>
+        <span class="zoom-val" data-zval="day">100%</span>
+        <button type="button" data-act="in" title="Phóng to">+</button>
+        <span class="dock-sep"></span>
+        <button type="button" data-act="reset">Vừa khung</button>
+        <button type="button" data-act="fs">Toàn màn hình</button>
+      </div>
     </div>
     <div class="stage-foot">
       <div class="legend">
@@ -347,7 +385,7 @@ svg.flow [data-e].on .edge-pill-txt{fill:var(--brand)}
         <span class="lg-item"><span class="lg-sw ok"></span>Chuyển máy theo lựa chọn</span>
         <span class="lg-item"><span class="lg-sw fb"></span>Chuyển mặc định về nhánh Thuốc</span>
       </div>
-      <span>Bấm từng tình huống ở trên để xem đường đi của cuộc gọi</span>
+      <span>Rê chuột để xem chi tiết · Click ô để khóa nhánh · Esc để bỏ chọn</span>
     </div>
   </section>
 
@@ -358,10 +396,14 @@ svg.flow [data-e].on .edge-pill-txt{fill:var(--brand)}
         <h2 class="stage-title">IVR Giọng nói · Ban đêm (22:00 đến trước 08:00 hôm sau)</h2>
         <p class="stage-sub">Chỉ chuyển máy nhánh 2 (Bác sĩ tiêm chủng). Các dịch vụ ban ngày (1, 3, 4) phát thông báo ngoài giờ.</p>
       </div>
-      <div class="sc-pills" data-sc="night" role="group" aria-label="Tình huống ban đêm"></div>
-      <div class="sc-banner" aria-live="polite"><span class="sc-banner-dot"></span><span data-out="night"></span></div>
+      <div class="sc-row">
+        <div class="sc-pills" data-sc="night" role="group" aria-label="Tình huống ban đêm"></div>
+        <button type="button" class="play-btn" data-play="night" aria-pressed="false">▶ Chạy từng bước</button>
+      </div>
+      <div class="sc-banner" aria-live="polite"><span class="sc-banner-dot"></span><span data-out="night"></span><span class="sc-prog" data-prog="night"></span></div>
     </div>
-    <div class="canvas-wrap">
+    <div class="canvas-wrap" data-wrap="night">
+      <div class="canvas-inner" data-inner="night">
       <svg id="svg-night" class="flow" viewBox="0 0 960 590" role="img" aria-label="Sơ đồ luồng IVR Giọng nói ban đêm">
         <defs>
           <marker id="ar-night" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="var(--edge)"/></marker>
@@ -459,6 +501,15 @@ svg.flow [data-e].on .edge-pill-txt{fill:var(--brand)}
           <text x="832" y="529" text-anchor="middle" class="n-sub">Sau khi phát thông báo</text>
         </g>
       </svg>
+      </div>
+      <div class="canvas-dock" data-dock="night" role="group" aria-label="Điều khiển sơ đồ">
+        <button type="button" data-act="out" title="Thu nhỏ">−</button>
+        <span class="zoom-val" data-zval="night">100%</span>
+        <button type="button" data-act="in" title="Phóng to">+</button>
+        <span class="dock-sep"></span>
+        <button type="button" data-act="reset">Vừa khung</button>
+        <button type="button" data-act="fs">Toàn màn hình</button>
+      </div>
     </div>
     <div class="stage-foot">
       <div class="legend">
@@ -466,7 +517,7 @@ svg.flow [data-e].on .edge-pill-txt{fill:var(--brand)}
         <span class="lg-item"><span class="lg-sw ok"></span>Chuyển Bác sĩ tiêm chủng</span>
         <span class="lg-item"><span class="lg-sw end"></span>Kết thúc cuộc gọi</span>
       </div>
-      <span>Bấm từng tình huống ở trên để xem đường đi của cuộc gọi</span>
+      <span>Rê chuột để xem chi tiết · Click ô để khóa nhánh · Esc để bỏ chọn</span>
     </div>
   </section>
 
@@ -477,10 +528,14 @@ svg.flow [data-e].on .edge-pill-txt{fill:var(--brand)}
         <h2 class="stage-title">IVR bấm phím · Luồng đang vận hành (As-Is)</h2>
         <p class="stage-sub">Chỉ nhận phím bấm 1–4 trong 15 giây kể từ lúc khách gọi vào. Không nhận giọng nói, không có lượt hỏi lại.</p>
       </div>
-      <div class="sc-pills" data-sc="asis" role="group" aria-label="Tình huống hiện tại"></div>
-      <div class="sc-banner" aria-live="polite"><span class="sc-banner-dot"></span><span data-out="asis"></span></div>
+      <div class="sc-row">
+        <div class="sc-pills" data-sc="asis" role="group" aria-label="Tình huống hiện tại"></div>
+        <button type="button" class="play-btn" data-play="asis" aria-pressed="false">▶ Chạy từng bước</button>
+      </div>
+      <div class="sc-banner" aria-live="polite"><span class="sc-banner-dot"></span><span data-out="asis"></span><span class="sc-prog" data-prog="asis"></span></div>
     </div>
-    <div class="canvas-wrap">
+    <div class="canvas-wrap" data-wrap="asis">
+      <div class="canvas-inner" data-inner="asis">
       <svg id="svg-asis" class="flow" viewBox="0 0 960 440" role="img" aria-label="Sơ đồ luồng IVR bấm phím hiện tại">
         <defs>
           <marker id="ar-asis" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="var(--edge)"/></marker>
@@ -533,6 +588,15 @@ svg.flow [data-e].on .edge-pill-txt{fill:var(--brand)}
           <text x="700" y="385" text-anchor="middle" class="n-sub">Hết lời chào, khách chưa bấm</text>
         </g>
       </svg>
+      </div>
+      <div class="canvas-dock" data-dock="asis" role="group" aria-label="Điều khiển sơ đồ">
+        <button type="button" data-act="out" title="Thu nhỏ">−</button>
+        <span class="zoom-val" data-zval="asis">100%</span>
+        <button type="button" data-act="in" title="Phóng to">+</button>
+        <span class="dock-sep"></span>
+        <button type="button" data-act="reset">Vừa khung</button>
+        <button type="button" data-act="fs">Toàn màn hình</button>
+      </div>
     </div>
     <div class="stage-foot">
       <div class="legend">
@@ -540,7 +604,7 @@ svg.flow [data-e].on .edge-pill-txt{fill:var(--brand)}
         <span class="lg-item"><span class="lg-sw ok"></span>Chuyển máy theo phím</span>
         <span class="lg-item"><span class="lg-sw end"></span>Ghi nhận cuộc gọi nhỡ</span>
       </div>
-      <span>Luồng đang hoạt động thực tế trước khi bật IVR Giọng nói</span>
+      <span>Rê chuột để xem chi tiết · Click ô để khóa nhánh · Esc để bỏ chọn</span>
     </div>
   </section>
 
@@ -737,16 +801,49 @@ svg.flow [data-e].on .edge-pill-txt{fill:var(--brand)}
     tip.setAttribute('aria-hidden', 'true');
   }
 
-  /* Interactive scenario highlights + hover path preview */
+  /* Interactive scenario highlights + hover + Play Story + Zoom/Fullscreen */
+  var controllers = {};
+  var initHash = (location.hash || '').replace('#','').toLowerCase();
+  var currentMode = initHash === 'asis' ? 'asis' : (initHash === 'night' ? 'night' : 'day');
+  var origSetMode = setMode;
+  setMode = function(m, pushHash){
+    if(controllers[currentMode]) controllers[currentMode].stopPlay();
+    currentMode = panels[m] ? m : 'day';
+    origSetMode(m, pushHash);
+  };
+
   Object.keys(SCENARIOS).forEach(function(mode){
+    var panel = panels[mode];
     var pillBox = document.querySelector('[data-sc="'+mode+'"]');
     var outEl = document.querySelector('[data-out="'+mode+'"]');
+    var playBtn = document.querySelector('[data-play="'+mode+'"]');
+    var progEl = document.querySelector('[data-prog="'+mode+'"]');
+    var wrap = document.querySelector('[data-wrap="'+mode+'"]');
+    var inner = document.querySelector('[data-inner="'+mode+'"]');
+    var dock = document.querySelector('[data-dock="'+mode+'"]');
+    var zVal = document.querySelector('[data-zval="'+mode+'"]');
+    var fsBtn = dock.querySelector('[data-act="fs"]');
     var svg = document.getElementById('svg-'+mode);
     var markerOff = 'url(#ar-'+mode+')';
     var markerOn = 'url(#ar-'+mode+'-on)';
     var list = SCENARIOS[mode];
     var btns = [];
     var activeIdx = 0;
+    var playTimer = null;
+    var zoom = 1;
+
+    function applyZoom(z){
+      zoom = Math.max(0.65, Math.min(1.6, Math.round(z * 100) / 100));
+      inner.style.transform = zoom === 1 ? '' : 'scale(' + zoom + ')';
+      zVal.textContent = Math.round(zoom * 100) + '%';
+    }
+
+    function setFullscreen(on){
+      panel.classList.toggle('is-fs', on);
+      document.body.classList.toggle('fs-lock', on);
+      fsBtn.textContent = on ? 'Thu nhỏ · Esc' : 'Toàn màn hình';
+      if(!on) applyZoom(1);
+    }
 
     function applyHighlight(item){
       svg.querySelectorAll('.on').forEach(function(el){ el.classList.remove('on'); });
@@ -770,13 +867,55 @@ svg.flow [data-e].on .edge-pill-txt{fill:var(--brand)}
       });
     }
 
-    function selectItem(idx){
+    function stopPlay(){
+      if(playTimer){ clearInterval(playTimer); playTimer = null; }
+      playBtn.setAttribute('aria-pressed', 'false');
+      playBtn.textContent = '▶ Chạy từng bước';
+      progEl.style.width = '0';
+    }
+
+    function selectItem(idx, keepPlay){
+      if(!keepPlay) stopPlay();
       activeIdx = idx;
       var item = list[idx];
       btns.forEach(function(b, i){ b.setAttribute('aria-pressed', i === idx ? 'true' : 'false'); });
       outEl.textContent = item.text;
       applyHighlight(item);
     }
+
+    function startPlay(){
+      stopPlay();
+      playBtn.setAttribute('aria-pressed', 'true');
+      playBtn.textContent = '❚❚ Dừng';
+      var step = activeIdx > 0 && activeIdx < list.length - 1 ? activeIdx + 1 : 1;
+      function runStep(){
+        selectItem(step, true);
+        progEl.style.width = Math.round((step / (list.length - 1)) * 100) + '%';
+        step = step >= list.length - 1 ? 1 : step + 1;
+      }
+      runStep();
+      playTimer = setInterval(runStep, 3200);
+    }
+
+    playBtn.addEventListener('click', function(){
+      if(playTimer) stopPlay(); else startPlay();
+    });
+
+    dock.addEventListener('click', function(ev){
+      var btn = ev.target.closest('button[data-act]');
+      if(!btn) return;
+      var act = btn.dataset.act;
+      if(act === 'in') applyZoom(zoom + 0.15);
+      else if(act === 'out') applyZoom(zoom - 0.15);
+      else if(act === 'reset') applyZoom(1);
+      else if(act === 'fs') setFullscreen(!panel.classList.contains('is-fs'));
+    });
+
+    /* Click empty canvas to reset back to full flow */
+    wrap.addEventListener('click', function(ev){
+      if(ev.target.closest('[data-n],[data-e],.canvas-dock')) return;
+      if(activeIdx !== 0) selectItem(0);
+    });
 
     list.forEach(function(item, idx){
       var b = document.createElement('button');
@@ -805,12 +944,38 @@ svg.flow [data-e].on .edge-pill-txt{fill:var(--brand)}
         hideTip();
         if(activeIdx === 0) applyHighlight(list[0]);
       });
-      el.addEventListener('click', function(){
+      el.addEventListener('click', function(ev){
+        ev.stopPropagation();
         if(matchedIdx >= 0) selectItem(matchedIdx);
       });
     });
 
+    controllers[mode] = {
+      stopPlay: stopPlay,
+      reset: function(){ selectItem(0); },
+      step: function(delta){
+        var next = (activeIdx + delta + list.length) % list.length;
+        selectItem(next);
+      },
+      exitFs: function(){ if(panel.classList.contains('is-fs')) setFullscreen(false); },
+      isFs: function(){ return panel.classList.contains('is-fs'); }
+    };
+
     selectItem(0);
+  });
+
+  /* Keyboard shortcuts: Esc to exit fullscreen / clear focus, Left/Right to step scenarios */
+  document.addEventListener('keydown', function(ev){
+    var ctrl = controllers[currentMode];
+    if(!ctrl) return;
+    if(ev.key === 'Escape'){
+      if(ctrl.isFs()) ctrl.exitFs();
+      else ctrl.reset();
+    } else if(ev.key === 'ArrowRight' && !ev.target.closest('button')){
+      ctrl.step(1);
+    } else if(ev.key === 'ArrowLeft' && !ev.target.closest('button')){
+      ctrl.step(-1);
+    }
   });
 })();
 </script>
