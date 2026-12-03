@@ -24,6 +24,9 @@ h1{font-size:clamp(26px,3vw,38px);line-height:1.16;letter-spacing:-.025em;margin
 .shift{display:flex;gap:20px;border-bottom:1px solid var(--line);margin-bottom:16px}
 .shift button{min-height:44px;border:0;border-bottom:2px solid transparent;background:none;padding:8px 0;color:var(--muted)}
 .shift button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);font-weight:700}
+.greeting{margin:0 0 16px;padding:10px 12px;border-left:2px solid var(--accent);background:var(--quiet)}
+.greeting h2{font-size:16px;margin:0 0 3px}
+.greeting p{margin:0;color:var(--muted)}
 .workspace{display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,2fr);gap:22px;align-items:start;padding:0 0 18px}
 .case-field label{display:block;font-size:13px;font-weight:650;margin-bottom:5px}
 .case-field select{width:100%;min-height:43px;border:1px solid #bfcbd7;background:var(--paper);border-radius:6px;padding:8px 11px}
@@ -59,24 +62,29 @@ body.expanded{overflow:hidden}
 <button type="button" data-shift="day" aria-controls="frame-day" aria-pressed="true">Ban ngày · 08:00–22:00</button>
 <button type="button" data-shift="night" aria-controls="frame-night" aria-pressed="false">Ban đêm · 22:00–08:00</button>
 </div>
+<section class="greeting" aria-labelledby="greeting-title">
+<h2 id="greeting-title">Cuộc gọi vào, IVR phát lời chào ban ngày</h2>
+<p>Trong lúc lời chào đang phát, khách đã có thể bấm phím hoặc nói số menu. IVR chuyển nhánh khi phím hoặc từ/số trong câu nói khớp menu.</p>
+</section>
 <div class="workspace">
 <div class="case-field">
 <label for="case">Tình huống</label>
 <select id="case">
+<option selected>Toàn bộ luồng</option>
 <option>Bấm 2 hoặc nói “hai”</option>
 <option>Chọn 1, 3 hoặc 4</option>
 <option>Im lặng ở lượt đầu</option>
 <option>Bấm 9 rồi chọn 2</option>
-<option selected>Bấm 9 rồi im lặng</option>
+<option>Bấm 9 rồi im lặng</option>
 <option>Bấm 9 ở cả hai lượt</option>
 </select>
 </div>
 <div>
 <div class="result" aria-live="polite" aria-atomic="true">
-<h2 id="outcome">Hỏi lại rồi chuyển về Thuốc</h2>
-<p id="explanation">Lượt 1 ghi Unrecognized vì khách bấm 9. Lượt 2 ghi Silence, rồi IVR chuyển về Thuốc. Status cuối chỉ còn Silence.</p>
+<h2 id="outcome">Menu ban ngày</h2>
+<p id="explanation">1 Thuốc · 2 Vaccine · 3 Lab · 4 CSKH</p>
 </div>
-<details id="test">
+<details id="test" hidden>
 <summary>Xem cách gọi thử</summary>
 <ol>
 <li id="test-input"></li>
@@ -101,32 +109,32 @@ body.expanded{overflow:hidden}
 <script>
 const cases = [
   {
-    input: 'Gọi hotline trong ca đã chọn. Thử bấm 2 và nói “hai” ở hai cuộc riêng.',
+    input: 'Gọi hotline. Khi lời chào đang phát, thử bấm 2 ở một cuộc và nói “hai” ở một cuộc khác.',
     day: ['Chuyển đến Vaccine','Phím 2 và transcript chứa “hai” hoặc “2” đi cùng một nhánh. Cả hai đều ghi Phím 2 (Vaccine).','So hai cuộc, một cuộc bấm và một cuộc nói. Đọc Key 1 và Transcript 1 để phân biệt kiểu nhập.','chon-ngay','day-speech'],
     night: ['Chuyển đến nhóm bác sĩ tiêm chủng','Phím 2 và transcript chứa “hai” hoặc “2” ghi Phím 2 - FVAC_DOCTOR. IVR phát thông báo rồi chuyển máy.','Đối chiếu status trong log. Hai kiểu nhập cùng dùng một status ở ca đêm.','chon-ngay','night']
   },
   {
-    input: 'Gọi hotline trong ca đã chọn. Thử phím 1, 3 và 4 ở ba cuộc riêng.',
+    input: 'Gọi hotline. Khi lời chào đang phát, thử phím 1, 3 và 4 ở ba cuộc riêng.',
     day: ['Chuyển theo lựa chọn','Phím 1 chuyển Thuốc, phím 3 chuyển Lab, phím 4 chuyển CSKH. Nhánh bấm 1 và nhánh fallback cùng chuyển về Thuốc.','Đọc Intent 1 để phân biệt Phím 1 (Thuốc) với Silence hoặc Unrecognized. Dùng Key 1 khi cần xác nhận có bấm 1.','chon-ngay','day-key'],
     night: ['Thông báo rồi kết thúc','Ở cả hai lượt, phím 1, 3 và 4 đều ghi Các nhóm dịch vụ ban ngày. IVR phát thông báo rồi kết thúc.','Kiểm trạng thái “Các nhóm dịch vụ ban ngày”. Ca này kết thúc theo kịch bản IVR.','dich-vu-ban-ngay','night']
   },
   {
-    input: 'Gọi hotline rồi giữ máy, không nói hay bấm. Chờ IVR tự xử lý.',
+    input: 'Gọi hotline, nghe lời chào và giữ máy. Không nói hay bấm. Chờ IVR tự xử lý.',
     day: ['Chuyển về Thuốc','IVR ghi Silence ở lượt đầu rồi chuyển về Thuốc ngay. Bước hỏi lại chỉ chạy khi khách nhập phím khác hoặc lời nói không khớp.','Giữ máy đến khi IVR tự chuyển nhánh. Kiểm Intent 1 = Silence và Line = FLC_ECOM_CALL_IN.','im-lang-ngay','day-silence'],
     night: ['Kết thúc ngay','Im lặng ở lượt đầu ghi Im lặng rồi kết thúc ngay. Im lặng ở lượt 2 có thêm bước phát thông báo trước khi kết thúc.','So bằng chứng nghe được của hai cuộc. Cả hai có cùng status Im lặng trong JSON.','im-lang-ngay','night']
   },
   {
-    input: 'Bấm 9 ở lượt đầu. Sau khi IVR hỏi lại, bấm 2.',
+    input: 'Gọi hotline. Bấm 9 khi lời chào đang phát. Khi IVR hỏi lại, bấm 2.',
     day: ['Hỏi lại rồi chuyển Vaccine','Bấm 9 ghi Unrecognized ở lượt 1. Bấm 2 ở lượt 2 ghi Phím 2 (Vaccine). JSON đặt repeat = 1 tại bước ghi kết quả lượt 2.','Kiểm Key 1 = 9, Key 2 = 2 và Nhắc lại. Ghi riêng việc đã nghe lời nhắc nếu cuộc dừng trước khi lượt 2 có kết quả.','hoi-lai-dung','day-retry'],
     night: ['Hỏi lại rồi chuyển bác sĩ tiêm chủng','Bấm 9 ghi Thao tác khác hướng dẫn và mở lượt 2. Bấm 2 sau lời nhắc đổi status thành Phím 2 - FVAC_DOCTOR rồi chuyển máy.','So với cuộc chọn 2 ngay. Status cuối giống nhau, nên dùng lời nhắc nghe được hoặc log theo lượt để chứng minh có hỏi lại.','hoi-lai-dung','night']
   },
   {
-    input: 'Bấm 9 ở lượt đầu. Sau lời nhắc, giữ máy và im lặng cho đến khi IVR tự xử lý.',
+    input: 'Gọi hotline. Bấm 9 khi lời chào đang phát. Khi IVR hỏi lại, giữ máy và im lặng cho đến khi IVR tự xử lý.',
     day: ['Hỏi lại rồi chuyển về Thuốc','Lượt 1 ghi Unrecognized vì khách bấm 9. Lượt 2 ghi Silence, rồi IVR chuyển về Thuốc. Status cuối chỉ còn Silence.','Kiểm Intent 1 và Intent 2 theo từng lượt. Khi kiểm im lặng lượt đầu, dùng Intent 1.','hoi-lai-sai','day-fallback'],
     night: ['Hỏi lại rồi kết thúc','Lượt 1 ghi Thao tác khác hướng dẫn. Lượt 2 ghi Im lặng, phát thông báo rồi kết thúc.','So với im lặng ở lượt đầu. Status cuối giống nhau, nhưng ở ca này có lời nhắc và thông báo trước khi kết thúc.','hoi-lai-sai','night']
   },
   {
-    input: 'Bấm 9 ở lượt đầu và bấm 9 lần nữa sau khi IVR hỏi lại.',
+    input: 'Gọi hotline. Bấm 9 khi lời chào đang phát, rồi bấm 9 lần nữa khi IVR hỏi lại.',
     day: ['Về Thuốc qua fallback','Cả hai lượt ghi Unrecognized. IVR chuyển về cùng line Thuốc như khi khách bấm 1.','So hai cuộc bấm 9 hai lượt và bấm 1 ở lượt đầu. Line giống nhau, còn Intent 1 và Key 1 phân biệt vì sao khách vào line Thuốc.','hoi-lai-sai','day-fallback'],
     night: ['Thông báo rồi kết thúc','Cả hai lượt ghi Thao tác khác hướng dẫn. Sau lượt 2, IVR phát thông báo rồi kết thúc.','So với ca bấm 1 ban đêm. Hai ca đều kết thúc sau thông báo, nhưng bấm 9 hai lượt có bước hỏi lại và status khác.','hoi-lai-sai','night']
   }
@@ -135,14 +143,18 @@ let shift='day';
 const get=id=>document.getElementById(id);
 const shiftButtons=[...document.querySelectorAll('[data-shift]')];
 const casePicker=get('case');
-let selected=casePicker.selectedIndex;
+let selected=casePicker.selectedIndex-1;
 const frames={day:get('frame-day'),night:get('frame-night')};
 const viewer=get('viewer'), expand=get('expand');
-const background=[...document.querySelectorAll('.top,header,.shift,.workspace')];
+const background=[...document.querySelectorAll('.top,header,.shift,.greeting,.workspace')];
 function selectChapter(){
-  const view=cases[selected][shift][3];
   const archify=frames[shift].contentWindow?.Archify;
   if(!archify?.guidedViews || !archify.view)return;
+  if(selected<0){
+    archify.guidedViews.showAll({updateUrl:false});
+    return;
+  }
+  const view=cases[selected][shift][3];
   if(archify.guidedViews.active()!==view){
     archify.guidedViews.activate(view,{updateUrl:false});
     archify.guidedViews.settleHandoff('overview');
@@ -150,13 +162,22 @@ function selectChapter(){
   archify.view.reset({automatic:true});
 }
 function render(){
-  const item=cases[selected], [title, explanation, check, , guide]=item[shift];
-  get('outcome').textContent=title;
-  get('explanation').textContent=explanation;
-  get('test-input').textContent=item.input;
-  get('test-evidence').textContent='Ghi giờ gọi, lựa chọn theo lượt và kết quả nghe được. Lấy mã cuộc gọi để đối chiếu.';
-  get('test-check').textContent=check;
-  get('guide-link').href='../#guide-'+guide;
+  const night=shift==='night';
+  get('greeting-title').textContent='Cuộc gọi vào, IVR phát lời chào '+(night?'ban đêm':'ban ngày');
+  const item=cases[selected];
+  get('test').hidden=!item;
+  if(item){
+    const [title, explanation, check, , guide]=item[shift];
+    get('outcome').textContent=title;
+    get('explanation').textContent=explanation;
+    get('test-input').textContent=item.input;
+    get('test-evidence').textContent='Ghi giờ gọi, lựa chọn theo lượt và kết quả nghe được. Lấy mã cuộc gọi để đối chiếu.';
+    get('test-check').textContent=check;
+    get('guide-link').href='../#guide-'+guide;
+  }else{
+    get('outcome').textContent=night?'Menu ban đêm':'Menu ban ngày';
+    get('explanation').textContent=night?'2 chuyển nhóm bác sĩ tiêm chủng. Chọn 1, 3 hoặc 4 thì nghe thông báo dịch vụ ban ngày.':'1 Thuốc · 2 Vaccine · 3 Lab · 4 CSKH';
+  }
   shiftButtons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.shift===shift)));
   Object.entries(frames).forEach(([key,frame])=>frame.hidden=key!==shift);
   selectChapter();
@@ -177,7 +198,7 @@ function onEscape(event){
   }
 }
 shiftButtons.forEach(button=>button.addEventListener('click',()=>{shift=button.dataset.shift;render();}));
-casePicker.addEventListener('change',()=>{selected=casePicker.selectedIndex;render();});
+casePicker.addEventListener('change',()=>{selected=casePicker.selectedIndex-1;render();});
 Object.values(frames).forEach(frame=>frame.addEventListener('load',()=>{
   frame.contentDocument?.addEventListener('keydown',onEscape,true);
   if(frame===frames[shift])selectChapter();
