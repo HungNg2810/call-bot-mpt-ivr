@@ -40,6 +40,7 @@ ol{padding-left:21px;margin:7px 0 10px}
 .viewer-bar h2{font-size:14px;margin:0}
 .expand{border:0;background:transparent;color:var(--accent);padding:5px;font-size:14px;font-weight:650}
 .frames{background:var(--paper)}
+.handoff{border-top:1px solid var(--line);color:var(--muted);font-size:14px;margin:0;padding:9px 12px}
 iframe{display:block;width:100%;border:0;aspect-ratio:760/480}
 [hidden]{display:none!important}
 body.expanded{overflow:hidden}
@@ -63,8 +64,8 @@ body.expanded{overflow:hidden}
 <button type="button" data-shift="night" aria-controls="frame-night" aria-pressed="false">Ban đêm · 22:00–08:00</button>
 </div>
 <section class="greeting" aria-labelledby="greeting-title">
-<h2 id="greeting-title">Cuộc gọi vào, IVR phát lời chào ban ngày</h2>
-<p>Trong lúc lời chào đang phát, khách đã có thể bấm phím hoặc nói số menu. IVR chuyển nhánh khi phím hoặc từ/số trong câu nói khớp menu.</p>
+<h2 id="greeting-title">Scenario Start → Khởi tạo biến → Phát lời chào ngày</h2>
+<p>Trong lúc lời chào đang phát, khách có thể bấm phím hoặc nói số menu. IVR chọn nhánh theo phím hoặc từ/số khớp menu.</p>
 </section>
 <div class="workspace">
 <div class="case-field">
@@ -101,9 +102,10 @@ body.expanded{overflow:hidden}
 <button type="button" class="expand" id="expand" aria-pressed="false">Phóng to</button>
 </div>
 <div class="frames">
-<iframe id="frame-day" title="Sơ đồ Callbot ban ngày" src="../archify/callbot-archify-ngay.html?theme=light&amp;embed=1" allowfullscreen></iframe>
+<iframe id="frame-day" title="Sơ đồ Callbot ban ngày theo scenario 3767" src="callbot-day-3767.html?theme=light&amp;embed=1" allowfullscreen></iframe>
 <iframe id="frame-night" title="Sơ đồ Callbot ban đêm" src="../archify/callbot-archify-dem.html?theme=light&amp;embed=1" allowfullscreen hidden></iframe>
 </div>
+<p class="handoff" id="day-handoff">Sau khi chọn line: phát <strong>lời chào khi vào line</strong> → gán <code>reports.line</code> → <code>ConnectCallTo</code>.</p>
 </section>
 </main>
 <script>
@@ -163,7 +165,8 @@ function selectChapter(){
 }
 function render(){
   const night=shift==='night';
-  get('greeting-title').textContent='Cuộc gọi vào, IVR phát lời chào '+(night?'ban đêm':'ban ngày');
+  get('greeting-title').textContent=night?'Scenario Start → Phát lời chào đêm':'Scenario Start → Khởi tạo biến → Phát lời chào ngày';
+  get('day-handoff').hidden=night;
   const item=cases[selected];
   get('test').hidden=!item;
   if(item){
