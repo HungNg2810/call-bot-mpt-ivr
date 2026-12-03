@@ -254,6 +254,8 @@ marker path{{fill:var(--line)}}
 #archify-viewer.is-expanded{{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;padding:12px;background:var(--bg)}}
 .is-expanded .archify-panel{{display:flex;min-height:0;flex:1}}
 .is-expanded .archify-panel iframe{{height:auto;min-width:0;flex:1;margin:0}}
+.shift-note{{color:var(--muted);font-size:14px;margin:8px 4px 0}}
+.is-expanded .shift-note{{display:none}}
 @media(max-width:560px){{.top{{flex-wrap:wrap;margin-bottom:12px}}}}
 </style>
 </head>
@@ -295,9 +297,11 @@ marker path{{fill:var(--line)}}
 </div>
 </div>
 <section class="archify-panel" id="tobe-day" aria-label="Luồng ngày">
-<iframe data-src="archify/callbot-archify-ngay.html" title="Sơ đồ tương tác Callbot ban ngày" allowfullscreen></iframe>
+<p class="shift-note">Khách gọi vào → IVR phát lời chào ngày, và khách có thể bấm phím hoặc nói từ/số menu ngay trong lúc lời chào đang phát.</p>
+<iframe data-src="preview/callbot-day-bu.html" title="Sơ đồ Callbot ban ngày (bản BU)" allowfullscreen></iframe>
 </section>
 <section class="archify-panel" id="tobe-night" aria-label="Luồng đêm" hidden>
+<p class="shift-note">Khách gọi vào → IVR phát lời chào đêm, và khách có thể bấm phím hoặc nói từ/số menu ngay trong lúc lời chào đang phát.</p>
 <iframe data-src="archify/callbot-archify-dem.html" title="Sơ đồ tương tác Callbot ban đêm" allowfullscreen></iframe>
 </section>
 </div>
