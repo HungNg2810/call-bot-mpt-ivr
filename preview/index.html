@@ -68,13 +68,13 @@ body.expanded{overflow:hidden}
 <option>Im lặng ở lượt đầu</option>
 <option>Bấm 9 rồi chọn 2</option>
 <option>Bấm 9 rồi im lặng</option>
-<option>Nói “tôi muốn mua thuốc”</option>
+<option selected>Nói “tôi muốn mua thuốc”</option>
 </select>
 </div>
 <div>
 <div class="result" aria-live="polite" aria-atomic="true">
-<h2 id="outcome">Chuyển đến Vaccine</h2>
-<p id="explanation">Bấm 2 và nói “hai” có thể cùng ghi Phím 2. So Key 1 với Transcript 1 để biết khách đã bấm hay nói.</p>
+<h2 id="outcome">Về Thuốc qua fallback</h2>
+<p id="explanation">Nếu transcript là “tôi muốn mua thuốc”, câu đó không khớp từ hoặc số menu. Cuộc vẫn có thể về Thuốc vì đây là nhánh mặc định.</p>
 </div>
 <details id="test">
 <summary>Xem cách gọi thử</summary>
@@ -83,7 +83,7 @@ body.expanded{overflow:hidden}
 <li id="test-evidence"></li>
 <li id="test-check"></li>
 </ol>
-<a id="guide-link" href="../#guide-day-speech">Mở phần đối soát trong User Guide</a>
+<a id="guide-link" href="../#guide-day-fallback">Mở phần đối soát trong User Guide</a>
 </details>
 </div>
 </div>
@@ -131,10 +131,11 @@ const cases = [
     night: ['Hỏi lại rồi kết thúc','Câu nói không khớp menu. Lượt 2 vẫn ngoài hướng dẫn nên IVR phát thông báo rồi kết thúc.','Kiểm trạng thái cuối “Thao tác khác hướng dẫn”. So với ca bấm 1 ban đêm, ca này có thêm lượt hỏi lại.','hoi-lai-sai','night']
   }
 ];
-let shift='day', selected=0;
+let shift='day';
 const get=id=>document.getElementById(id);
 const shiftButtons=[...document.querySelectorAll('[data-shift]')];
 const casePicker=get('case');
+let selected=casePicker.selectedIndex;
 const frames={day:get('frame-day'),night:get('frame-night')};
 const viewer=get('viewer'), expand=get('expand');
 const background=[...document.querySelectorAll('.top,header,.shift,.workspace')];
