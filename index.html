@@ -116,8 +116,15 @@ h1{font-size:26px;line-height:1.25;letter-spacing:-.02em;margin:0 0 6px;font-wei
 .sc-banner{margin-top:11px;padding:9px 13px;border-radius:10px;background:var(--brand-soft);border:1px solid var(--brand-border);color:var(--ink);font-size:13.5px;min-height:40px;display:flex;align-items:center;gap:8px}
 .sc-banner-dot{width:8px;height:8px;border-radius:50%;background:var(--brand);flex:none}
 
-.canvas-wrap{padding:16px 14px 12px;overflow-x:auto}
+.canvas-wrap{position:relative;padding:16px 14px 12px;overflow-x:auto}
 svg.flow{display:block;margin:0 auto;width:100%;max-width:980px;min-width:700px;height:auto}
+
+/* Hover Tooltip */
+.tip{position:fixed;z-index:50;pointer-events:none;max-width:290px;background:var(--surface);color:var(--ink);border:1px solid var(--brand-border);border-radius:12px;padding:10px 13px;box-shadow:0 12px 32px rgba(15,23,42,.14);opacity:0;transform:translateY(4px);transition:opacity .15s ease,transform .15s ease;font-size:12.5px;line-height:1.45}
+.tip.show{opacity:1;transform:translateY(0)}
+.tip-tag{display:inline-block;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--brand);margin-bottom:3px}
+.tip-title{font-weight:700;font-size:13.5px;margin:0 0 4px;color:var(--ink)}
+.tip-desc{margin:0;color:var(--muted)}
 
 .stage-foot{padding:11px 20px;border-top:1px solid var(--border);background:var(--surface-2);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--muted)}
 .legend{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
@@ -131,7 +138,13 @@ svg.flow{display:block;margin:0 auto;width:100%;max-width:980px;min-width:700px;
 /* SVG Diagram Styles */
 .lane-rect{fill:var(--lane-bg);stroke:var(--lane-border);stroke-width:1.2;stroke-dasharray:5 5;rx:12}
 .lane-title{font:700 11px var(--font);fill:var(--subtle);letter-spacing:.04em;text-transform:uppercase}
-.node-rect{stroke-width:1.6;rx:11;transition:opacity .22s,stroke-width .22s}
+.node-rect{stroke-width:1.6;rx:11;transition:opacity .2s,stroke-width .2s,filter .2s}
+svg.flow [data-n]{cursor:pointer}
+svg.flow [data-e]{cursor:pointer}
+svg.flow [data-n]:hover .node-rect{stroke:var(--brand);stroke-width:2.5;filter:drop-shadow(0 6px 14px rgba(18,80,220,.16))}
+svg.flow [data-e]:hover .edge-path{stroke:var(--brand);stroke-width:2.6}
+svg.flow [data-e]:hover .edge-pill-bg{stroke:var(--brand);fill:var(--brand-soft)}
+svg.flow [data-e]:hover .edge-pill-txt{fill:var(--brand)}
 .n-entry .node-rect{fill:var(--surface);stroke:var(--border-strong)}
 .n-ivr .node-rect{fill:var(--brand-soft);stroke:var(--brand)}
 .n-ok .node-rect{fill:var(--green-soft);stroke:var(--green)}
@@ -585,8 +598,56 @@ svg.flow [data-e].on .edge-pill-txt{fill:var(--brand)}
 
 </div>
 
+<div class="tip" id="tip" role="tooltip" aria-hidden="true">
+  <div class="tip-tag" id="tip-tag"></div>
+  <div class="tip-title" id="tip-title"></div>
+  <p class="tip-desc" id="tip-desc"></p>
+</div>
+
 <script>
 (function(){
+  var DETAILS = {
+    /* Ban ngày */
+    'd-in':    { tag:'Bắt đầu', title:'Khách gọi vào 1800 6928', desc:'Áp dụng khung giờ ban ngày từ 08:00 đến trước 22:00.', sc:'all' },
+    'd-t1':    { tag:'Lượt 1 · IVR', title:'Phát lời chào ban ngày', desc:'Nhận đồng thời phím bấm (1–4) và giọng nói ngay trong lúc lời chào đang phát, chờ thêm tối đa 3 giây.', sc:'ok1' },
+    'd-t2':    { tag:'Lượt 2 · Hỏi lại', title:'Hỏi lại một lần duy nhất', desc:'Kích hoạt khi lượt 1 khách bấm phím ngoài 1–4 hoặc nói chưa khớp menu. Tiếp tục nhận cả phím và giọng nói.', sc:'ok2' },
+    'd-r-im1': { tag:'Chuyển mặc định', title:'Nhánh Thuốc (Im lặng lượt 1)', desc:'Khách không bấm phím và không nói ở lượt đầu → chuyển thẳng nhánh Thuốc, tránh rớt cuộc gọi.', sc:'im1' },
+    'd-r-ok1': { tag:'Chuyển máy', title:'Nhánh đã chọn (Lượt 1)', desc:'Phát lời chào riêng của nhánh tiếp nhận (1 Thuốc · 2 Tiêm chủng · 3 Xét nghiệm · 4 Góp ý) rồi kết nối tổng đài viên.', sc:'ok1' },
+    'd-r-ok2': { tag:'Chuyển máy', title:'Nhánh đã chọn (Lượt 2)', desc:'Khách chọn đúng 1–4 sau khi được hỏi lại → phát lời chào nhánh tiếp nhận rồi chuyển máy.', sc:'ok2' },
+    'd-r-fb2': { tag:'Chuyển mặc định', title:'Nhánh Thuốc (Hết lượt hỏi lại)', desc:'Lượt 2 khách vẫn im lặng hoặc chọn không khớp → chuyển mặc định về nhánh Thuốc.', sc:'fb2' },
+    'd-start': { tag:'Luồng chính', title:'Kết nối lời chào ngày', desc:'Cuộc gọi vừa vào lập tức phát lời chào ban ngày và bật nhận diện giọng nói + phím bấm.', sc:'all' },
+    'd-retry': { tag:'Nhánh hỏi lại', title:'Không khớp menu ở lượt 1', desc:'Khách bấm phím ngoài 1–4 (5–0, *, #) hoặc nói nội dung chưa khớp 4 nhóm dịch vụ.', sc:'ok2' },
+    'd-im1':   { tag:'Không tương tác', title:'Khách im lặng lượt 1', desc:'Hết thời gian chờ (3 giây sau lời chào) mà không có phím bấm hay giọng nói.', sc:'im1' },
+    'd-ok1':   { tag:'Nhận diện thành công', title:'Khớp lựa chọn 1–4', desc:'Khớp phím 1–4 hoặc từ/số tương ứng trong lời nói của khách ngay ở lượt đầu.', sc:'ok1' },
+    'd-ok2':   { tag:'Nhận diện thành công', title:'Khớp lựa chọn 1–4 (Lượt 2)', desc:'Khách bấm phím hoặc nói đúng lựa chọn 1–4 sau khi tổng đài nhắc lại.', sc:'ok2' },
+    'd-fb2':   { tag:'Fallback lượt 2', title:'Không khớp hoặc im lặng', desc:'Đã hết 1 lần hỏi lại nhưng vẫn chưa xác định được nhu cầu → chuyển về nhánh Thuốc.', sc:'fb2' },
+
+    /* Ban đêm */
+    'n-in':     { tag:'Bắt đầu', title:'Khách gọi vào khung giờ đêm', desc:'Áp dụng từ 22:00 đến trước 08:00 sáng hôm sau.', sc:'all' },
+    'n-t1':     { tag:'Lượt 1 · IVR đêm', title:'Phát lời chào ban đêm', desc:'Nhận đồng thời phím bấm và giọng nói ngay khi phát lời chào đêm, chờ thêm tối đa 3 giây.', sc:'ok1' },
+    'n-t2':     { tag:'Lượt 2 · Hỏi lại', title:'Hỏi lại một lần duy nhất', desc:'Kích hoạt khi lượt 1 không khớp menu (phím ngoài 1–4 hoặc lời nói chưa nhận diện được).', sc:'ok2' },
+    'n-bs':     { tag:'Chuyển máy', title:'Nhóm Bác sĩ tiêm chủng', desc:'Nhánh duy nhất nhận chuyển máy ban đêm. Tổng đài phát thông báo ngắn rồi nối máy trực tiếp.', sc:'ok1' },
+    'n-r-im1':  { tag:'Kết thúc ngay', title:'Ngắt cuộc gọi (Im lặng lượt 1)', desc:'Khách không bấm phím và không nói ở lượt đầu → hệ thống kết thúc ngay, không phát thêm thông báo.', sc:'im1' },
+    'n-r-day1': { tag:'Ngoài giờ phục vụ', title:'Thông báo dịch vụ ban ngày', desc:'Khách chọn 1 (Thuốc), 3 (Xét nghiệm) hoặc 4 (Góp ý) → phát thông báo khung giờ phục vụ rồi ngắt máy.', sc:'day1' },
+    'n-r-end2': { tag:'Kết thúc lượt 2', title:'Thông báo rồi kết thúc', desc:'Ở lượt 2, chọn 1, 3, 4, im lặng hoặc thao tác không khớp đều đi qua thông báo chung rồi kết thúc cuộc gọi.', sc:'end2' },
+    'n-start':  { tag:'Luồng chính', title:'Kết nối lời chào đêm', desc:'Cuộc gọi vào ban đêm phát ngay lời chào đêm và bật nhận diện giọng nói + phím bấm.', sc:'all' },
+    'n-retry':  { tag:'Nhánh hỏi lại', title:'Không khớp menu ở lượt 1', desc:'Khách bấm phím ngoài 1–4 hoặc nói không khớp → tổng đài nhắc lại 1 lần.', sc:'ok2' },
+    'n-im1':    { tag:'Không tương tác', title:'Im lặng ở lượt đầu', desc:'Khác với ban ngày: ban đêm im lặng lượt 1 sẽ ngắt thẳng không phát thông báo.', sc:'im1' },
+    'n-day1':   { tag:'Dịch vụ ban ngày', title:'Chọn 1, 3 hoặc 4 (Lượt 1)', desc:'Bấm phím 1/3/4 hoặc nói “một / ba / bốn” → thông báo ngoài giờ rồi kết thúc.', sc:'day1' },
+    'n-ok1':    { tag:'Chuyển máy đêm', title:'Chọn 2 ở lượt 1', desc:'Bấm phím 2 hoặc nói “hai” → chuyển ngay đến nhóm Bác sĩ tiêm chủng.', sc:'ok1' },
+    'n-ok2':    { tag:'Chuyển máy đêm', title:'Chọn 2 ở lượt 2', desc:'Sau khi được hỏi lại, khách bấm 2 hoặc nói “hai” → chuyển nhóm Bác sĩ tiêm chủng.', sc:'ok2' },
+    'n-end2':   { tag:'Kết thúc lượt 2', title:'1, 3, 4 / không khớp / im lặng', desc:'Mọi trường hợp khác lựa chọn 2 ở lượt hai đều phát thông báo rồi kết thúc cuộc gọi.', sc:'end2' },
+
+    /* As-Is */
+    'a-in':    { tag:'Bắt đầu', title:'Khách gọi vào 1800 6928', desc:'Luồng tổng đài bấm phím đang vận hành hiện tại.', sc:'all' },
+    'a-ivr':   { tag:'IVR bấm phím', title:'Phát lời chào & menu (15 giây)', desc:'Chỉ nhận phím bấm 1–4 trong 15 giây kể từ lúc gọi vào. Chưa hỗ trợ nhận diện giọng nói.', sc:'yes' },
+    'a-ok':    { tag:'Chuyển máy', title:'Chuyển máy theo phím bấm', desc:'Khách bấm 1, 2, 3 hoặc 4 hợp lệ → chuyển thẳng tới nhóm tổng đài viên tương ứng.', sc:'yes' },
+    'a-miss':  { tag:'Cuộc gọi nhỡ', title:'Ghi nhận cuộc gọi nhỡ', desc:'Hết 15 giây lời chào mà khách chưa bấm phím → ngắt cuộc gọi và tính là cuộc gọi nhỡ.', sc:'no' },
+    'a-start': { tag:'Luồng chính', title:'Vào lời chào bấm phím', desc:'Khách nghe lời chào và hướng dẫn bấm phím 1–4.', sc:'all' },
+    'a-yes':   { tag:'Có bấm phím', title:'Bấm phím 1–4 trong 15 giây', desc:'Hệ thống ghi nhận phím bấm và chuyển máy theo lựa chọn.', sc:'yes' },
+    'a-no':    { tag:'Hết thời gian', title:'Không bấm phím trong 15 giây', desc:'Không có lượt hỏi lại và không chuyển mặc định → ghi nhận cuộc gọi nhỡ.', sc:'no' }
+  };
+
   var SCENARIOS = {
     day: [
       { id:'all', label:'Toàn bộ luồng', nodes:[], edges:[], text:'Khách gọi vào tổng đài ban ngày có thể bấm phím hoặc nói ngay khi lời chào đang phát. Chọn từng tình huống để xem đường đi cụ thể.' },
@@ -649,7 +710,34 @@ svg.flow [data-e].on .edge-pill-txt{fill:var(--brand)}
   window.addEventListener('hashchange', syncHash);
   syncHash();
 
-  /* Interactive scenario highlights */
+  /* Floating tooltip helpers */
+  var tip = document.getElementById('tip');
+  var tipTag = document.getElementById('tip-tag');
+  var tipTitle = document.getElementById('tip-title');
+  var tipDesc = document.getElementById('tip-desc');
+  function showTip(info, ev){
+    if(!info) return;
+    tipTag.textContent = info.tag;
+    tipTitle.textContent = info.title;
+    tipDesc.textContent = info.desc;
+    tip.classList.add('show');
+    tip.setAttribute('aria-hidden', 'false');
+    moveTip(ev);
+  }
+  function moveTip(ev){
+    var pad = 14, w = tip.offsetWidth || 280, h = tip.offsetHeight || 96;
+    var x = ev.clientX + 16, y = ev.clientY + 16;
+    if(x + w + pad > window.innerWidth) x = ev.clientX - w - 16;
+    if(y + h + pad > window.innerHeight) y = ev.clientY - h - 16;
+    tip.style.left = Math.max(pad, x) + 'px';
+    tip.style.top = Math.max(pad, y) + 'px';
+  }
+  function hideTip(){
+    tip.classList.remove('show');
+    tip.setAttribute('aria-hidden', 'true');
+  }
+
+  /* Interactive scenario highlights + hover path preview */
   Object.keys(SCENARIOS).forEach(function(mode){
     var pillBox = document.querySelector('[data-sc="'+mode+'"]');
     var outEl = document.querySelector('[data-out="'+mode+'"]');
@@ -658,14 +746,12 @@ svg.flow [data-e].on .edge-pill-txt{fill:var(--brand)}
     var markerOn = 'url(#ar-'+mode+'-on)';
     var list = SCENARIOS[mode];
     var btns = [];
+    var activeIdx = 0;
 
-    function selectItem(idx){
-      var item = list[idx];
-      btns.forEach(function(b, i){ b.setAttribute('aria-pressed', i === idx ? 'true' : 'false'); });
-      outEl.textContent = item.text;
+    function applyHighlight(item){
       svg.querySelectorAll('.on').forEach(function(el){ el.classList.remove('on'); });
       svg.querySelectorAll('.edge-path').forEach(function(p){ p.setAttribute('marker-end', markerOff); });
-      if(item.id === 'all'){
+      if(!item || item.id === 'all'){
         svg.classList.remove('dim');
         return;
       }
@@ -684,6 +770,14 @@ svg.flow [data-e].on .edge-pill-txt{fill:var(--brand)}
       });
     }
 
+    function selectItem(idx){
+      activeIdx = idx;
+      var item = list[idx];
+      btns.forEach(function(b, i){ b.setAttribute('aria-pressed', i === idx ? 'true' : 'false'); });
+      outEl.textContent = item.text;
+      applyHighlight(item);
+    }
+
     list.forEach(function(item, idx){
       var b = document.createElement('button');
       b.type = 'button';
@@ -693,6 +787,29 @@ svg.flow [data-e].on .edge-pill-txt{fill:var(--brand)}
       pillBox.appendChild(b);
       btns.push(b);
     });
+
+    /* Hover + click on SVG nodes and edges */
+    svg.querySelectorAll('[data-n],[data-e]').forEach(function(el){
+      var id = el.getAttribute('data-n') || el.getAttribute('data-e');
+      var info = DETAILS[id];
+      if(!info) return;
+      var matchedIdx = list.findIndex(function(x){ return x.id === info.sc; });
+      el.addEventListener('mouseenter', function(ev){
+        showTip(info, ev);
+        if(activeIdx === 0 && matchedIdx > 0){
+          applyHighlight(list[matchedIdx]);
+        }
+      });
+      el.addEventListener('mousemove', moveTip);
+      el.addEventListener('mouseleave', function(){
+        hideTip();
+        if(activeIdx === 0) applyHighlight(list[0]);
+      });
+      el.addEventListener('click', function(){
+        if(matchedIdx >= 0) selectItem(matchedIdx);
+      });
+    });
+
     selectItem(0);
   });
 })();
