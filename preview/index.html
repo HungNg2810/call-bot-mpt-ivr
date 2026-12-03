@@ -6,83 +6,71 @@
 <meta name="robots" content="noindex">
 <title>Luồng cuộc gọi Callbot · Bản duyệt</title>
 <style>
-:root{color-scheme:light;--ink:#172438;--muted:#465970;--line:#d9e2ed;--accent:#075a68;--pale:#e5f4f3;--paper:#fff;--canvas:#f4f7fb}
+:root{color-scheme:light;--ink:#192431;--muted:#506071;--line:#dce2e8;--accent:#075b65;--paper:#fff;--quiet:#f6f8fa}
 *{box-sizing:border-box}
-body{margin:0;background:var(--canvas);color:var(--ink);font:15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-main{width:min(1240px,calc(100% - 48px));margin:auto;padding:26px 0 40px}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{width:min(1072px,calc(100% - 48px));margin:auto;padding:0 0 48px}
 a{color:var(--accent);text-underline-offset:3px}
-button,summary{cursor:pointer}
-button{font:inherit;color:inherit}
+button,summary,select{cursor:pointer}
+button,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid #128491;outline-offset:3px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--line)}
-.brand{font-weight:750}.top nav{display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
-header{margin:24px 0 18px}
-h1{font-size:clamp(30px,4.1vw,48px);line-height:1.1;letter-spacing:-.035em;margin:0 0 10px}
-h2{font-size:16px;margin:0 0 8px}
-header p,.muted{color:var(--muted);margin:0}
-.workbench{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
-.card{border:1px solid var(--line);border-radius:16px;background:var(--paper);min-width:0}
-.viewer{padding:14px}
-.toolrow,.shift{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
-.toolrow{justify-content:space-between;gap:12px}
-.shift button,.expand,.action{border:1px solid var(--line);background:var(--paper);border-radius:9px;padding:8px 11px;font-weight:650}
-.shift button[aria-pressed=true]{background:var(--pale);border-color:#84babb;color:#064b57}
-.frames{margin-top:12px;border:1px solid var(--line);border-radius:11px;overflow:hidden}
-iframe{display:block;width:100%;border:0;height:clamp(590px,78vh,880px)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;border-bottom:1px solid var(--line)}
+.brand{font-size:16px;font-weight:720}
+.top nav{display:flex;gap:18px;flex-wrap:wrap;font-size:14px}
+.top a{color:var(--muted);text-decoration:none}
+.top a:hover{text-decoration:underline}
+header{margin:24px 0 16px}
+h1{font-size:clamp(26px,3vw,38px);line-height:1.16;letter-spacing:-.025em;margin:0}
+.shift{display:flex;gap:20px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.shift button{min-height:44px;border:0;border-bottom:2px solid transparent;background:none;padding:8px 0;color:var(--muted)}
+.shift button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);font-weight:700}
+.workspace{display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,2fr);gap:22px;align-items:start;padding:0 0 18px}
+.case-field label{display:block;font-size:13px;font-weight:650;margin-bottom:5px}
+.case-field select{width:100%;min-height:43px;border:1px solid #bfcbd7;background:var(--paper);border-radius:6px;padding:8px 11px}
+.result h2{font-size:19px;line-height:1.25;margin:0 0 4px}
+.result p{margin:0;color:var(--muted)}
+details{margin-top:9px}
+summary{font-size:14px;font-weight:650;color:var(--accent);min-height:28px}
+ol{padding-left:21px;margin:7px 0 10px}
+.viewer{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--paper)}
+.viewer-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--quiet)}
+.viewer-bar h2{font-size:14px;margin:0}
+.expand{border:0;background:transparent;color:var(--accent);padding:5px;font-size:14px;font-weight:650}
+.frames{background:var(--paper)}
+iframe{display:block;width:100%;border:0;aspect-ratio:760/480}
 [hidden]{display:none!important}
-.cases{padding:16px}
-.case-list{display:grid;gap:6px}
-.case-list button{display:flex;align-items:center;gap:8px;text-align:left;border:1px solid transparent;background:var(--canvas);border-radius:8px;padding:8px 11px;min-height:40px}
-.case-list button[aria-pressed=true]{border-color:#84babb;background:var(--pale);font-weight:650;color:#064b57}
-.result{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
-.result p{margin:0 0 10px}
-.result h2{font-size:20px;line-height:1.28}
-details{margin-top:12px}
-summary{font-weight:650;color:var(--accent)}
-ol{padding-left:22px;margin:8px 0 10px}
-.foot{margin:14px 0 0;font-size:13px}
 body.expanded{overflow:hidden}
-.viewer.is-expanded{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;border-radius:0}
-.viewer.is-expanded .frames{flex:1;min-height:0}
-.viewer.is-expanded iframe{height:100%}
-@media(max-width:930px){.workbench{grid-template-columns:1fr}.cases{grid-row:1}.case-list{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}}
-@media(max-width:520px){main{width:calc(100% - 24px);padding-top:14px}.shift button{font-size:13px}.viewer,.cases{padding:10px}iframe{height:620px}}
+.viewer.is-expanded{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;border:0;border-radius:0}
+.viewer.is-expanded .frames{display:grid;place-items:center;flex:1;min-height:0;overflow:auto}
+.viewer.is-expanded iframe{width:min(100%,calc((100dvh - 46px)*1.5833));max-width:100%;min-height:0}
+@media(max-width:640px){main{width:calc(100% - 32px)}header{margin-top:19px}.workspace{grid-template-columns:1fr;gap:13px;padding-bottom:12px}.shift{margin-bottom:11px}.shift button{font-size:14px}.viewer-bar{padding:5px 8px}}
 </style>
 </head>
 <body>
 <main id="tobe">
 <div class="top">
-<span class="brand">Callbot · Bản duyệt To-Be</span>
+<span class="brand">Callbot</span>
 <nav aria-label="Điều hướng"><a href="../#asis">As-Is</a><a href="../#guide">User Guide</a></nav>
 </div>
 <header>
-<h1>Luồng cuộc gọi Callbot</h1>
-<p>Chọn khung giờ và tình huống để xem IVR hỏi lại, chuyển máy hoặc kết thúc cuộc gọi như thế nào.</p>
+<h1>Luồng cuộc gọi</h1>
 </header>
-<div class="workbench">
-<section class="card viewer" id="viewer" aria-label="Sơ đồ To-Be">
-<div class="toolrow">
 <div class="shift" role="group" aria-label="Khung giờ theo giờ Việt Nam">
-<button type="button" data-shift="day" aria-controls="frame-day" aria-pressed="true">Ngày · 08:00–22:00</button>
-<button type="button" data-shift="night" aria-controls="frame-night" aria-pressed="false">Đêm · 22:00–08:00</button>
+<button type="button" data-shift="day" aria-controls="frame-day" aria-pressed="true">Ban ngày · 08:00–22:00</button>
+<button type="button" data-shift="night" aria-controls="frame-night" aria-pressed="false">Ban đêm · 22:00–08:00</button>
 </div>
-<button type="button" class="expand" id="expand" aria-pressed="false">Phóng to sơ đồ</button>
+<div class="workspace">
+<div class="case-field">
+<label for="case">Tình huống</label>
+<select id="case">
+<option>Bấm 2 hoặc nói “hai”</option>
+<option>Chọn 1, 3 hoặc 4</option>
+<option>Im lặng ở lượt đầu</option>
+<option>Bấm 9 rồi chọn 2</option>
+<option>Bấm 9 rồi im lặng</option>
+</select>
 </div>
-<div class="frames">
-<iframe id="frame-day" title="Sơ đồ Callbot ban ngày" src="../archify/callbot-archify-ngay.html?theme=light#view=chon-ngay" allowfullscreen></iframe>
-<iframe id="frame-night" title="Sơ đồ Callbot ban đêm" src="../archify/callbot-archify-dem.html?theme=light#view=chon-ngay" allowfullscreen hidden></iframe>
-</div>
-<p class="muted foot">08:00 vào luồng ngày. 22:00 vào luồng đêm. Giờ Việt Nam.</p>
-</section>
-<aside class="card cases" aria-label="Tình huống gọi thử">
-<h2>Tình huống</h2>
-<div class="case-list" role="group" aria-label="Chọn tình huống">
-<button type="button" aria-pressed="true">Bấm 2 hoặc nói “hai”</button>
-<button type="button" aria-pressed="false">Chọn 1, 3 hoặc 4</button>
-<button type="button" aria-pressed="false">Im lặng ở lượt đầu</button>
-<button type="button" aria-pressed="false">Bấm 9 rồi chọn 2</button>
-<button type="button" aria-pressed="false">Bấm 9 rồi im lặng</button>
-</div>
+<div>
 <div class="result" aria-live="polite" aria-atomic="true">
 <h2 id="outcome">Chuyển đến Vaccine</h2>
 <p id="explanation">IVR nhận lựa chọn 2 ở lượt đầu và chuyển đến nhóm Vaccine.</p>
@@ -96,8 +84,18 @@ body.expanded{overflow:hidden}
 </ol>
 <a id="guide-link" href="../#guide-day-speech">Mở phần đối soát trong User Guide</a>
 </details>
-</aside>
 </div>
+</div>
+<section class="viewer" id="viewer" aria-labelledby="diagram-title">
+<div class="viewer-bar">
+<h2 id="diagram-title">Sơ đồ xử lý</h2>
+<button type="button" class="expand" id="expand" aria-pressed="false">Phóng to</button>
+</div>
+<div class="frames">
+<iframe id="frame-day" title="Sơ đồ Callbot ban ngày" src="../archify/callbot-archify-ngay.html?theme=light&amp;embed=1#view=chon-ngay" allowfullscreen></iframe>
+<iframe id="frame-night" title="Sơ đồ Callbot ban đêm" src="../archify/callbot-archify-dem.html?theme=light&amp;embed=1#view=chon-ngay" allowfullscreen hidden></iframe>
+</div>
+</section>
 </main>
 <script>
 const cases = [
@@ -130,10 +128,10 @@ const cases = [
 let shift='day', selected=0;
 const get=id=>document.getElementById(id);
 const shiftButtons=[...document.querySelectorAll('[data-shift]')];
-const caseButtons=[...document.querySelectorAll('.case-list button')];
+const casePicker=get('case');
 const frames={day:get('frame-day'),night:get('frame-night')};
 const viewer=get('viewer'), expand=get('expand');
-const background=[...document.querySelectorAll('.top,header,.cases')];
+const background=[...document.querySelectorAll('.top,header,.shift,.workspace')];
 function selectChapter(){
   const view=cases[selected][shift][3];
   const frame=frames[shift];
@@ -149,7 +147,6 @@ function render(){
   get('test-check').textContent=check;
   get('guide-link').href='../#guide-'+guide;
   shiftButtons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.shift===shift)));
-  caseButtons.forEach((button,index)=>button.setAttribute('aria-pressed',String(index===selected)));
   Object.entries(frames).forEach(([key,frame])=>frame.hidden=key!==shift);
   selectChapter();
 }
@@ -157,7 +154,7 @@ function setExpanded(active){
   document.body.classList.toggle('expanded',active);
   viewer.classList.toggle('is-expanded',active);
   expand.setAttribute('aria-pressed',String(active));
-  expand.textContent=active?'Thu nhỏ · Esc':'Phóng to sơ đồ';
+  expand.textContent=active?'Thu nhỏ · Esc':'Phóng to';
   background.forEach(element=>element.inert=active);
   if(active){viewer.setAttribute('role','dialog');viewer.setAttribute('aria-modal','true');}
   else{viewer.removeAttribute('role');viewer.removeAttribute('aria-modal');}
@@ -169,7 +166,7 @@ function onEscape(event){
   }
 }
 shiftButtons.forEach(button=>button.addEventListener('click',()=>{shift=button.dataset.shift;render();}));
-caseButtons.forEach((button,index)=>button.addEventListener('click',()=>{selected=index;render();}));
+casePicker.addEventListener('change',()=>{selected=casePicker.selectedIndex;render();});
 Object.values(frames).forEach(frame=>frame.addEventListener('load',()=>{
   frame.contentDocument?.addEventListener('keydown',onEscape,true);
   if(frame===frames[shift])selectChapter();
