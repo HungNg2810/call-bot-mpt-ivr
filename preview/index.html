@@ -67,14 +67,14 @@ body.expanded{overflow:hidden}
 <option>Chọn 1, 3 hoặc 4</option>
 <option>Im lặng ở lượt đầu</option>
 <option>Bấm 9 rồi chọn 2</option>
-<option>Bấm 9 rồi im lặng</option>
-<option selected>Nói “tôi muốn mua thuốc”</option>
+<option selected>Bấm 9 rồi im lặng</option>
+<option>Bấm 9 ở cả hai lượt</option>
 </select>
 </div>
 <div>
 <div class="result" aria-live="polite" aria-atomic="true">
-<h2 id="outcome">Về Thuốc qua fallback</h2>
-<p id="explanation">Nếu transcript là “tôi muốn mua thuốc”, câu đó không khớp từ hoặc số menu. Cuộc vẫn có thể về Thuốc vì đây là nhánh mặc định.</p>
+<h2 id="outcome">Hỏi lại rồi chuyển về Thuốc</h2>
+<p id="explanation">Lượt 1 ghi Unrecognized vì khách bấm 9. Lượt 2 ghi Silence, rồi IVR chuyển về Thuốc. Status cuối chỉ còn Silence.</p>
 </div>
 <details id="test">
 <summary>Xem cách gọi thử</summary>
@@ -102,33 +102,33 @@ body.expanded{overflow:hidden}
 const cases = [
   {
     input: 'Gọi hotline trong ca đã chọn. Thử bấm 2 và nói “hai” ở hai cuộc riêng.',
-    day: ['Chuyển đến Vaccine','Bấm 2 và nói “hai” có thể cùng ghi Phím 2. So Key 1 với Transcript 1 để biết khách đã bấm hay nói.','Trong mẫu hội thoại DEV, M04 đếm cuộc có Key và M05 đếm cuộc có Transcript. Một dòng có cả hai có thể góp vào cả hai tử số.','chon-ngay','day-speech'],
-    night: ['Chuyển đến bác sĩ tiêm chủng','Phím 2 ban đêm đến nhóm bác sĩ tiêm chủng. Đây là nhóm khác Vaccine ban ngày và nằm ngoài bốn nhóm trong BRD dashboard.','Xác nhận nhóm nhận trong call log. Nếu cuộc đêm xuất hiện trong export, ghi mã cuộc và kiểm lại bộ lọc trước khi đưa vào mẫu số.','chon-ngay','night']
+    day: ['Chuyển đến Vaccine','Phím 2 và transcript chứa “hai” hoặc “2” đi cùng một nhánh. Cả hai đều ghi Phím 2 (Vaccine).','So hai cuộc, một cuộc bấm và một cuộc nói. Đọc Key 1 và Transcript 1 để phân biệt kiểu nhập.','chon-ngay','day-speech'],
+    night: ['Chuyển đến nhóm bác sĩ tiêm chủng','Phím 2 và transcript chứa “hai” hoặc “2” ghi Phím 2 - FVAC_DOCTOR. IVR phát thông báo rồi chuyển máy.','Đối chiếu status trong log. Hai kiểu nhập cùng dùng một status ở ca đêm.','chon-ngay','night']
   },
   {
     input: 'Gọi hotline trong ca đã chọn. Thử phím 1, 3 và 4 ở ba cuộc riêng.',
-    day: ['Chuyển theo lựa chọn','Phím 1 chuyển Thuốc, phím 3 chuyển Lab, phím 4 chuyển CSKH. Với phím 1, kiểm Key 1 để phân biệt khách chọn Thuốc với cuộc về Thuốc do fallback.','Đối chiếu Key 1, Intent 1 và Line. Nếu kiểm AHT, xem thêm Đã gặp agent và Talk + hold (s). Chuyển tới nhánh mới là bước điều hướng.','chon-ngay','day-key'],
-    night: ['Thông báo rồi kết thúc','Phím 1, 3 và 4 là lựa chọn hợp lệ. Sau khi phát thông báo về dịch vụ ban ngày, IVR tự kết thúc.','Kiểm trạng thái “Các nhóm dịch vụ ban ngày” và bên kết thúc cuộc gọi trong call log trước khi phân loại abandon.','dich-vu-ban-ngay','night']
+    day: ['Chuyển theo lựa chọn','Phím 1 chuyển Thuốc, phím 3 chuyển Lab, phím 4 chuyển CSKH. Nhánh bấm 1 và nhánh fallback cùng chuyển về Thuốc.','Đọc Intent 1 để phân biệt Phím 1 (Thuốc) với Silence hoặc Unrecognized. Dùng Key 1 khi cần xác nhận có bấm 1.','chon-ngay','day-key'],
+    night: ['Thông báo rồi kết thúc','Ở cả hai lượt, phím 1, 3 và 4 đều ghi Các nhóm dịch vụ ban ngày. IVR phát thông báo rồi kết thúc.','Kiểm trạng thái “Các nhóm dịch vụ ban ngày”. Ca này kết thúc theo kịch bản IVR.','dich-vu-ban-ngay','night']
   },
   {
     input: 'Gọi hotline rồi giữ máy, không nói hay bấm. Chờ IVR tự xử lý.',
-    day: ['Chuyển về Thuốc','Im lặng ngay lượt đầu và im lặng sau lời nhắc đều có thể về Thuốc. M03 theo BRD chỉ tính im lặng ở lượt đầu.','Đọc Intent 1 để kiểm M03. Giữ máy đến khi IVR tự chuyển nhánh để phân biệt với ca khách cúp giữa chừng.','im-lang-ngay','day-silence'],
-    night: ['Kết thúc ngay','Trạng thái Im lặng ở ca này đi kèm việc IVR tự kết thúc. Khi kiểm abandon, cần xác nhận bên nào ngắt máy.','Dùng call log để xác nhận IVR kết thúc và đối chiếu giờ gọi. Luồng đêm ghi status với tập field khác luồng ngày.','im-lang-ngay','night']
+    day: ['Chuyển về Thuốc','IVR ghi Silence ở lượt đầu rồi chuyển về Thuốc ngay. Bước hỏi lại chỉ chạy khi khách nhập phím khác hoặc lời nói không khớp.','Giữ máy đến khi IVR tự chuyển nhánh. Kiểm Intent 1 = Silence và Line = FLC_ECOM_CALL_IN.','im-lang-ngay','day-silence'],
+    night: ['Kết thúc ngay','Im lặng ở lượt đầu ghi Im lặng rồi kết thúc ngay. Im lặng ở lượt 2 có thêm bước phát thông báo trước khi kết thúc.','So bằng chứng nghe được của hai cuộc. Cả hai có cùng status Im lặng trong JSON.','im-lang-ngay','night']
   },
   {
     input: 'Bấm 9 ở lượt đầu. Sau khi IVR hỏi lại, bấm 2.',
-    day: ['Hỏi lại rồi chuyển Vaccine','Cột Nhắc lại được ghi khi lượt 2 có kết quả. Nếu khách cúp trong lời nhắc, cột có thể trống dù khách đã nghe IVR hỏi lại.','Kiểm Key 1 = 9, Key 2 = 2 và Nhắc lại. Nếu tự đối soát M08, ghi riêng bằng chứng IVR đã hỏi và cờ có trong export.','hoi-lai-dung','day-retry'],
-    night: ['Hỏi lại rồi chuyển bác sĩ tiêm chủng','Chọn 2 ngay và chọn 2 sau lời nhắc đều cho cùng trạng thái cuối. Cần nghe lời nhắc hoặc xem log để phân biệt hai đường đi.','Ghi giờ nghe lời nhắc và đối chiếu nhóm nhận trong call log. Draft đêm chỉ đặt status trong các nhánh này.','hoi-lai-dung','night']
+    day: ['Hỏi lại rồi chuyển Vaccine','Bấm 9 ghi Unrecognized ở lượt 1. Bấm 2 ở lượt 2 ghi Phím 2 (Vaccine). JSON đặt repeat = 1 tại bước ghi kết quả lượt 2.','Kiểm Key 1 = 9, Key 2 = 2 và Nhắc lại. Ghi riêng việc đã nghe lời nhắc nếu cuộc dừng trước khi lượt 2 có kết quả.','hoi-lai-dung','day-retry'],
+    night: ['Hỏi lại rồi chuyển bác sĩ tiêm chủng','Bấm 9 ghi Thao tác khác hướng dẫn và mở lượt 2. Bấm 2 sau lời nhắc đổi status thành Phím 2 - FVAC_DOCTOR rồi chuyển máy.','So với cuộc chọn 2 ngay. Status cuối giống nhau, nên dùng lời nhắc nghe được hoặc log theo lượt để chứng minh có hỏi lại.','hoi-lai-dung','night']
   },
   {
     input: 'Bấm 9 ở lượt đầu. Sau lời nhắc, giữ máy và im lặng cho đến khi IVR tự xử lý.',
-    day: ['Hỏi lại rồi chuyển về Thuốc','Trạng thái khách hàng có thể ghi Silence, nhưng Intent 1 là Unrecognized. Cuộc này nằm ngoài tử M03 theo BRD vì khách đã bấm ở lượt đầu.','Kiểm Key 1 = 9 và Intent 2 = Silence. Nếu cuộc thuộc mẫu hội thoại DEV, Key 1 vẫn góp tử M04 theo cách portal tính.','hoi-lai-sai','day-fallback'],
-    night: ['Hỏi lại rồi kết thúc','Trạng thái cuối Im lặng giống ca im lặng ngay từ đầu. Tiếng nhắc và thông báo trước khi kết thúc giúp phân biệt hai đường đi.','Đối chiếu status với call log hoặc bằng chứng nghe được. Giữ máy tới khi IVR tự kết thúc để phân biệt với khách cúp.','hoi-lai-sai','night']
+    day: ['Hỏi lại rồi chuyển về Thuốc','Lượt 1 ghi Unrecognized vì khách bấm 9. Lượt 2 ghi Silence, rồi IVR chuyển về Thuốc. Status cuối chỉ còn Silence.','Kiểm Intent 1 và Intent 2 theo từng lượt. Khi kiểm im lặng lượt đầu, dùng Intent 1.','hoi-lai-sai','day-fallback'],
+    night: ['Hỏi lại rồi kết thúc','Lượt 1 ghi Thao tác khác hướng dẫn. Lượt 2 ghi Im lặng, phát thông báo rồi kết thúc.','So với im lặng ở lượt đầu. Status cuối giống nhau, nhưng ở ca này có lời nhắc và thông báo trước khi kết thúc.','hoi-lai-sai','night']
   },
   {
-    input: 'Nói “tôi muốn mua thuốc” ở cả hai lượt. Giữ máy để nghe IVR xử lý.',
-    day: ['Về Thuốc qua fallback','Nếu transcript là “tôi muốn mua thuốc”, câu đó không khớp từ hoặc số menu. Cuộc vẫn có thể về Thuốc vì đây là nhánh mặc định.','Kiểm Transcript 1 và Transcript 2 trước. Nếu Intent 1 và Intent 2 đều là Unrecognized, cuộc vào Thuốc qua fallback. Chạy thêm một cuộc bấm 1 để so hai đường đi cùng đích.','hoi-lai-sai','day-fallback'],
-    night: ['Hỏi lại rồi kết thúc','Câu nói không khớp menu. Lượt 2 vẫn ngoài hướng dẫn nên IVR phát thông báo rồi kết thúc.','Kiểm trạng thái cuối “Thao tác khác hướng dẫn”. So với ca bấm 1 ban đêm, ca này có thêm lượt hỏi lại.','hoi-lai-sai','night']
+    input: 'Bấm 9 ở lượt đầu và bấm 9 lần nữa sau khi IVR hỏi lại.',
+    day: ['Về Thuốc qua fallback','Cả hai lượt ghi Unrecognized. IVR chuyển về cùng line Thuốc như khi khách bấm 1.','So hai cuộc bấm 9 hai lượt và bấm 1 ở lượt đầu. Line giống nhau, còn Intent 1 và Key 1 phân biệt vì sao khách vào line Thuốc.','hoi-lai-sai','day-fallback'],
+    night: ['Thông báo rồi kết thúc','Cả hai lượt ghi Thao tác khác hướng dẫn. Sau lượt 2, IVR phát thông báo rồi kết thúc.','So với ca bấm 1 ban đêm. Hai ca đều kết thúc sau thông báo, nhưng bấm 9 hai lượt có bước hỏi lại và status khác.','hoi-lai-sai','night']
   }
 ];
 let shift='day';
