@@ -43,9 +43,7 @@ line([(cx,300),(cx,368)],e='ano'); lab(cx+22,336,'Không','yn no',e='ano')
 line([(RX,278),(RX,370)],e='ago_e')
 svg_asis='\n'.join(out)
 import json
-from pathlib import Path
 
-guide = Path(__file__).with_name('guide.html').read_text(encoding='utf-8')
 SCN={
  'asis':[
   {'n':'Bấm phím','seq':['as','a1','am','a2','ag','ayes','ak','ago_e','ago'],'out':'Khách bấm phím trong 15 giây, chốt theo phím và chuyển máy theo phím.'},
@@ -97,8 +95,7 @@ frames.forEach(function(frame){
 });
 function showTab(){
   var hash=location.hash.slice(1);
-  var section=hash.startsWith('guide-')?document.getElementById(hash):null;
-  var panel=section?'guide':hash;
+  var panel=(hash==='guide'||hash.startsWith('guide-'))?'tobe':hash;
   if(!tabs.some(function(tab){return tab.dataset.p===panel;}))panel='asis';
   if(panel==='tobe'){
     frames.forEach(function(frame){
@@ -113,7 +110,6 @@ function showTab(){
     tab.tabIndex=selected?0:-1;
     document.getElementById('p-'+tab.dataset.p).hidden=!selected;
   });
-  if(section){section.focus({preventScroll:true});section.scrollIntoView();}
 }
 tabs.forEach(function(tab,index){
   tab.addEventListener('click',function(){location.hash=tab.dataset.p;});
@@ -248,27 +244,16 @@ marker path{{fill:var(--line)}}
 .note.ask{{border-left:4px solid var(--fb-s)}}
 .note.src{{border-left:4px solid var(--res-s)}}
 .tabs{{flex-wrap:wrap}}
-#p-guide a,#p-tobe a{{color:var(--acc)}}
 .archify-panel{{margin-top:12px}}
 .archify-toolbar{{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}}
 .archify-toolbar .sc{{margin:0}}
 .archify-actions button{{font:600 13px var(--font);color:var(--ink);background:var(--card);border:1px solid var(--card-s);border-radius:9px;padding:7px 12px;cursor:pointer}}
 .archify-actions button:focus-visible{{outline:2px solid var(--acc);outline-offset:2px}}
-.archify-links{{display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px}}
 .archify-panel iframe{{display:block;width:100%;height:clamp(700px, 88vh, 960px);margin:12px 0;border:1px solid var(--card-s);border-radius:14px;background:var(--card)}}
-.case-links ul{{display:flex;flex-wrap:wrap;gap:6px 24px}}
 .diagram-expanded{{overflow:hidden}}
 #archify-viewer.is-expanded{{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;padding:12px;background:var(--bg)}}
 .is-expanded .archify-panel{{display:flex;min-height:0;flex:1}}
 .is-expanded .archify-panel iframe{{height:auto;min-width:0;flex:1;margin:0}}
-.is-expanded .archify-links,.is-expanded .case-links{{display:none}}
-#p-guide h2{{margin-top:30px}}
-#p-guide h3{{margin-bottom:4px}}
-#p-guide p{{max-width:80ch}}
-#p-guide [id]{{scroll-margin-top:16px}}
-#p-guide [tabindex]:focus-visible{{outline:2px solid var(--acc);outline-offset:4px}}
-.guide-card{{background:var(--card);border:1px solid var(--card-s);border-radius:12px;padding:0 16px 8px;margin:12px 0}}
-.guide-callout{{border-left:4px solid var(--acc);padding:8px 14px;background:var(--card)}}
 @media(max-width:560px){{.top{{flex-wrap:wrap;margin-bottom:12px}}}}
 </style>
 </head>
@@ -288,7 +273,6 @@ marker path{{fill:var(--line)}}
 <div class="tabs" role="tablist" aria-label="Luồng">
 <button type="button" role="tab" id="tab-asis" data-p="asis" aria-controls="p-asis" aria-selected="true">As-Is: khách tự bấm phím</button>
 <button type="button" role="tab" id="tab-tobe" data-p="tobe" aria-controls="p-tobe" aria-selected="false" tabindex="-1">To-Be: Voice Bot</button>
-<button type="button" role="tab" id="tab-guide" data-p="guide" aria-controls="p-guide" aria-selected="false" tabindex="-1">User Guide</button>
 </div>
 <figure id="p-asis" role="tabpanel" aria-labelledby="tab-asis">
 <div class="sc" data-k="asis" role="group" aria-label="Tình huống As-Is"></div><p class="out" data-o="asis" aria-live="polite"></p>
@@ -311,26 +295,13 @@ marker path{{fill:var(--line)}}
 </div>
 </div>
 <section class="archify-panel" id="tobe-day" aria-label="Luồng ngày">
-<div class="archify-links"><a href="#guide-day">Hướng dẫn kiểm luồng ngày</a></div>
 <iframe data-src="archify/callbot-archify-ngay.html" title="Sơ đồ tương tác Callbot ban ngày" allowfullscreen></iframe>
-<nav class="case-links" aria-label="Ca test ban ngày">
-<ul>
-<li><a href="#guide-day-key">Bấm phím ngay</a></li>
-<li><a href="#guide-day-silence">Im lặng lượt 1</a></li>
-<li><a href="#guide-day-speech">Nói khớp menu</a></li>
-<li><a href="#guide-day-retry">Nói ở lượt 2</a></li>
-<li><a href="#guide-day-retry">Bấm phím ở lượt 2</a></li>
-<li><a href="#guide-day-fallback">Sai hoặc im lặng lượt 2</a></li>
-</ul>
-</nav>
 </section>
 <section class="archify-panel" id="tobe-night" aria-label="Luồng đêm" hidden>
-<div class="archify-links"><a href="#guide-night">Hướng dẫn kiểm luồng đêm</a></div>
 <iframe data-src="archify/callbot-archify-dem.html" title="Sơ đồ tương tác Callbot ban đêm" allowfullscreen></iframe>
 </section>
 </div>
 </section>
-{guide}
 </main>
 {JS.replace('__SC__',json.dumps(SCN,ensure_ascii=False))}</body>
 </html>'''

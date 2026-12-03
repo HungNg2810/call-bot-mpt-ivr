@@ -32,19 +32,12 @@ h1{font-size:clamp(26px,3vw,38px);line-height:1.16;letter-spacing:-.025em;margin
 .case-field select{width:100%;min-height:43px;border:1px solid #bfcbd7;background:var(--paper);border-radius:6px;padding:8px 11px}
 .result h2{font-size:19px;line-height:1.25;margin:0 0 4px}
 .result p{margin:0;color:var(--muted)}
-details{margin-top:9px}
-summary{font-size:14px;font-weight:650;color:var(--accent);min-height:28px}
-ol{padding-left:21px;margin:7px 0 10px}
 .viewer{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--paper)}
 .viewer-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--quiet)}
 .viewer-bar h2{font-size:14px;margin:0}
 .expand{border:0;background:transparent;color:var(--accent);padding:5px;font-size:14px;font-weight:650}
 .frames{background:var(--paper)}
 .handoff{border-top:1px solid var(--line);color:var(--muted);font-size:14px;margin:0;padding:9px 12px}
-.metric-demo{margin:22px 0 0;border-top:1px solid var(--line);padding-top:16px}
-.metric-demo h2{font-size:21px;margin:0 0 10px}
-.metric-demo li{margin:0 0 8px}
-.metric-demo pre{overflow-x:auto;margin:6px 0 10px;padding:9px 12px;background:var(--quiet);border:1px solid var(--line);border-radius:6px;font-size:13px}
 iframe{display:block;width:100%;border:0;aspect-ratio:760/480}
 [hidden]{display:none!important}
 body.expanded{overflow:hidden}
@@ -58,7 +51,7 @@ body.expanded{overflow:hidden}
 <main id="tobe">
 <div class="top">
 <span class="brand">Callbot</span>
-<nav aria-label="Điều hướng"><a href="../#asis">As-Is</a><a href="../#guide">User Guide</a></nav>
+<nav aria-label="Điều hướng"><a href="../#asis">As-Is</a></nav>
 </div>
 <header>
 <h1>Luồng cuộc gọi</h1>
@@ -89,16 +82,6 @@ body.expanded{overflow:hidden}
 <h2 id="outcome">Menu ban ngày</h2>
 <p id="explanation">1 Thuốc · 2 Vaccine · 3 Lab · 4 CSKH</p>
 </div>
-<details id="test" hidden>
-<summary>Xem cách gọi thử</summary>
-<ol>
-<li id="test-input"></li>
-<li id="test-evidence"></li>
-<li id="test-check"></li>
-</ol>
-<a id="guide-link" href="../#guide-day-fallback">Mở phần đối soát trong User Guide</a>
-</details>
-<a id="m04-link" href="#m04" hidden>Tự tính M04 trong Excel</a>
 </div>
 </div>
 <section class="viewer" id="viewer" aria-labelledby="diagram-title">
@@ -112,54 +95,32 @@ body.expanded{overflow:hidden}
 </div>
 <p class="handoff" id="day-handoff">Sau khi chọn line, IVR phát <strong>lời chào khi vào line</strong> rồi chuyển máy. <a href="callbot-day-3767.html">Xem sơ đồ kỹ thuật</a></p>
 </section>
-<section class="metric-demo" id="m04" aria-labelledby="m04-title" hidden>
-<h2 id="m04-title">M04 · Đếm cuộc có phím bấm</h2>
-<ol>
-<li><strong>Gọi thử.</strong> Gọi trong ca ngày. Bấm <kbd>2</kbd> khi lời chào còn phát. Kỳ vọng nghe lời chào vào line và được chuyển đến Vaccine. Ghi giờ gọi và mã cuộc để dò lại.</li>
-<li><strong>Kiểm dashboard.</strong> Chọn cùng môi trường, kỳ, hotline và phạm vi nhánh. Ghi giá trị M04 rồi export. Nếu có snapshot trước test, giữ cùng bộ lọc khi so.</li>
-<li><strong>Tìm cuộc trong export.</strong> Mở <em>Chi tiết hội thoại</em> và dò theo mã cuộc. Kiểm <code>Key 1 = 2</code>, <code>Intent 1 = Phím 2 (Vaccine)</code> và <code>Line = FVAC_ECOM_CALL_IN</code>. Case này chốt ngay lượt 1 nên không cần <code>Key 2</code>.</li>
-<li><strong>Xác định tử và mẫu.</strong> Theo cách đối soát mẫu DEV, mẫu là số hội thoại bot thuộc phạm vi đã chọn. Tử là số cuộc trong mẫu có <code>Key 1</code> hoặc <code>Key 2</code>, đếm mỗi cuộc một lần. Cuộc test này góp <strong>+1 tử và +1 mẫu</strong> nếu có mặt trong tập hội thoại DEV.</li>
-</ol>
-<h3>Nhập công thức trong Excel</h3>
-<p>Trên sheet làm việc, sao chép mỗi hội thoại bot hợp lệ một dòng trong đúng phạm vi đối soát. Đặt cột A là mã cuộc, B là <code>Key 1</code>, C là <code>Key 2</code>, D là <code>Vào mẫu M04</code> và E là <code>Vào tử M04</code>. Điền <code>1</code> ở cột D cho mỗi dòng đã xác nhận thuộc mẫu.</p>
-<p>Dán vào ô <strong>E2</strong> rồi kéo xuống hết dữ liệu. Phím <code>0</code> vẫn được tính là có phím.</p>
-<pre><code>=IF(D2=1,IF(OR(LEN(TRIM(B2&amp;""))&gt;0,LEN(TRIM(C2&amp;""))&gt;0),1,0),0)</code></pre>
-<p>Ví dụ file có 11 dòng, từ dòng 2 đến dòng 12. Nhập <code>=SUM(E2:E12)</code> để lấy tử và <code>=SUM(D2:D12)</code> để lấy mẫu. Tính tỷ lệ rồi định dạng ô là phần trăm.</p>
-<pre><code>=IF(SUM(D2:D12)=0,"",SUM(E2:E12)/SUM(D2:D12))</code></pre>
-<p><strong>Ví dụ giả lập.</strong> Trước test có 4 cuộc có Key trên 10 hội thoại, tức 40%. Nếu chỉ thêm cuộc test bấm 2, kết quả là 5/11, tức 45,5% khi làm tròn một chữ số. Nếu có cuộc khác phát sinh, đối chiếu đóng góp của riêng dòng test trước khi giải thích thay đổi trên dashboard.</p>
-</section>
 </main>
 <script>
 const cases = [
   {
-    input: 'Gọi hotline và bấm 2 khi lời chào còn đang phát. Giữ máy để nghe thông báo trước khi chuyển.',
-    day: ['Chuyển đến Vaccine','IVR ghi Phím 2 (Vaccine) ở lượt đầu, phát lời chào vào line rồi chuyển Vaccine.','Đối chiếu Key 1 = 2, Intent 1 và Line trong export.','chon-ngay','day-key'],
-    night: ['Chuyển đến nhóm bác sĩ tiêm chủng','IVR ghi Phím 2 - FVAC_DOCTOR, phát thông báo rồi chuyển máy.','Đối chiếu status trong log.','chon-ngay','night']
+    day: ['Chuyển đến Vaccine','IVR ghi Phím 2 (Vaccine) ở lượt đầu, phát lời chào vào line rồi chuyển Vaccine.','chon-ngay'],
+    night: ['Chuyển đến nhóm bác sĩ tiêm chủng','IVR ghi Phím 2 - FVAC_DOCTOR, phát thông báo rồi chuyển máy.','chon-ngay']
   },
   {
-    input: 'Gọi hotline. Khi lời chào đang phát, thử phím 1, 3 và 4 ở ba cuộc riêng.',
-    day: ['Chuyển theo lựa chọn','Phím 1 chuyển Thuốc, phím 3 chuyển Lab, phím 4 chuyển CSKH. Nhánh bấm 1 và nhánh fallback cùng chuyển về Thuốc.','Đọc Intent 1 để phân biệt Phím 1 (Thuốc) với Silence hoặc Unrecognized. Dùng Key 1 khi cần xác nhận có bấm 1.','chon-ngay','day-key'],
-    night: ['Thông báo rồi kết thúc','Ở cả hai lượt, phím 1, 3 và 4 đều ghi Các nhóm dịch vụ ban ngày. IVR phát thông báo rồi kết thúc.','Kiểm trạng thái “Các nhóm dịch vụ ban ngày”. Ca này kết thúc theo kịch bản IVR.','dich-vu-ban-ngay','night']
+    day: ['Chuyển theo lựa chọn','Phím 1 chuyển Thuốc, phím 3 chuyển Lab, phím 4 chuyển CSKH. Nhánh bấm 1 và nhánh fallback cùng chuyển về Thuốc.','chon-ngay'],
+    night: ['Thông báo rồi kết thúc','Ở cả hai lượt, phím 1, 3 và 4 đều ghi Các nhóm dịch vụ ban ngày. IVR phát thông báo rồi kết thúc.','dich-vu-ban-ngay']
   },
   {
-    input: 'Gọi hotline, nghe lời chào và giữ máy. Không nói hay bấm. Chờ IVR tự xử lý.',
-    day: ['Chuyển về Thuốc','IVR ghi Silence ở lượt đầu rồi chuyển về Thuốc ngay. Bước hỏi lại chỉ chạy khi khách nhập phím khác hoặc lời nói không khớp.','Giữ máy đến khi IVR tự chuyển nhánh. Kiểm Intent 1 = Silence và Line = FLC_ECOM_CALL_IN.','im-lang-ngay','day-silence'],
-    night: ['Kết thúc ngay','Im lặng ở lượt đầu ghi Im lặng rồi kết thúc ngay. Im lặng ở lượt 2 có thêm bước phát thông báo trước khi kết thúc.','So bằng chứng nghe được của hai cuộc. Cả hai có cùng status Im lặng trong JSON.','im-lang-ngay','night']
+    day: ['Chuyển về Thuốc','IVR ghi Silence ở lượt đầu rồi chuyển về Thuốc ngay. Bước hỏi lại chỉ chạy khi khách nhập phím khác hoặc lời nói không khớp.','im-lang-ngay'],
+    night: ['Kết thúc ngay','Im lặng ở lượt đầu ghi Im lặng rồi kết thúc ngay. Im lặng ở lượt 2 có thêm bước phát thông báo trước khi kết thúc.','im-lang-ngay']
   },
   {
-    input: 'Gọi hotline. Bấm 9 khi lời chào đang phát. Khi IVR hỏi lại, bấm 2.',
-    day: ['Hỏi lại rồi chuyển Vaccine','Bấm 9 ghi Unrecognized ở lượt 1. Bấm 2 ở lượt 2 ghi Phím 2 (Vaccine). JSON đặt repeat = 1 tại bước ghi kết quả lượt 2.','Kiểm Key 1 = 9, Key 2 = 2 và Nhắc lại. Ghi riêng việc đã nghe lời nhắc nếu cuộc dừng trước khi lượt 2 có kết quả.','hoi-lai-dung','day-retry'],
-    night: ['Hỏi lại rồi chuyển bác sĩ tiêm chủng','Bấm 9 ghi Thao tác khác hướng dẫn và mở lượt 2. Bấm 2 sau lời nhắc đổi status thành Phím 2 - FVAC_DOCTOR rồi chuyển máy.','So với cuộc chọn 2 ngay. Status cuối giống nhau, nên dùng lời nhắc nghe được hoặc log theo lượt để chứng minh có hỏi lại.','hoi-lai-dung','night']
+    day: ['Hỏi lại rồi chuyển Vaccine','Bấm 9 ghi Unrecognized ở lượt 1. Bấm 2 ở lượt 2 ghi Phím 2 (Vaccine). JSON đặt repeat = 1 tại bước ghi kết quả lượt 2.','hoi-lai-dung'],
+    night: ['Hỏi lại rồi chuyển bác sĩ tiêm chủng','Bấm 9 ghi Thao tác khác hướng dẫn và mở lượt 2. Bấm 2 sau lời nhắc đổi status thành Phím 2 - FVAC_DOCTOR rồi chuyển máy.','hoi-lai-dung']
   },
   {
-    input: 'Gọi hotline. Bấm 9 khi lời chào đang phát. Khi IVR hỏi lại, giữ máy và im lặng cho đến khi IVR tự xử lý.',
-    day: ['Hỏi lại rồi chuyển về Thuốc','Lượt 1 ghi Unrecognized vì khách bấm 9. Lượt 2 ghi Silence, rồi IVR chuyển về Thuốc. Status cuối chỉ còn Silence.','Kiểm Intent 1 và Intent 2 theo từng lượt. Khi kiểm im lặng lượt đầu, dùng Intent 1.','hoi-lai-sai','day-fallback'],
-    night: ['Hỏi lại rồi kết thúc','Lượt 1 ghi Thao tác khác hướng dẫn. Lượt 2 ghi Im lặng, phát thông báo rồi kết thúc.','So với im lặng ở lượt đầu. Status cuối giống nhau, nhưng ở ca này có lời nhắc và thông báo trước khi kết thúc.','hoi-lai-sai','night']
+    day: ['Hỏi lại rồi chuyển về Thuốc','Lượt 1 ghi Unrecognized vì khách bấm 9. Lượt 2 ghi Silence, rồi IVR chuyển về Thuốc. Status cuối chỉ còn Silence.','hoi-lai-sai'],
+    night: ['Hỏi lại rồi kết thúc','Lượt 1 ghi Thao tác khác hướng dẫn. Lượt 2 ghi Im lặng, phát thông báo rồi kết thúc.','hoi-lai-sai']
   },
   {
-    input: 'Gọi hotline. Bấm 9 khi lời chào đang phát, rồi bấm 9 lần nữa khi IVR hỏi lại.',
-    day: ['Về Thuốc qua fallback','Cả hai lượt ghi Unrecognized. IVR chuyển về cùng line Thuốc như khi khách bấm 1.','So hai cuộc bấm 9 hai lượt và bấm 1 ở lượt đầu. Line giống nhau, còn Intent 1 và Key 1 phân biệt vì sao khách vào line Thuốc.','hoi-lai-sai','day-fallback'],
-    night: ['Thông báo rồi kết thúc','Cả hai lượt ghi Thao tác khác hướng dẫn. Sau lượt 2, IVR phát thông báo rồi kết thúc.','So với ca bấm 1 ban đêm. Hai ca đều kết thúc sau thông báo, nhưng bấm 9 hai lượt có bước hỏi lại và status khác.','hoi-lai-sai','night']
+    day: ['Về Thuốc qua fallback','Cả hai lượt ghi Unrecognized. IVR chuyển về cùng line Thuốc như khi khách bấm 1.','hoi-lai-sai'],
+    night: ['Thông báo rồi kết thúc','Cả hai lượt ghi Thao tác khác hướng dẫn. Sau lượt 2, IVR phát thông báo rồi kết thúc.','hoi-lai-sai']
   }
 ];
 let shift='day';
@@ -169,7 +130,7 @@ const casePicker=get('case');
 let selected=casePicker.selectedIndex-1;
 const frames={day:get('frame-day'),night:get('frame-night')};
 const viewer=get('viewer'), expand=get('expand');
-const background=[...document.querySelectorAll('.top,header,.shift,.greeting,.workspace,.metric-demo')];
+const background=[...document.querySelectorAll('.top,header,.shift,.greeting,.workspace')];
 function selectChapter(){
   const archify=frames[shift].contentWindow?.Archify;
   if(!archify?.guidedViews || !archify.view)return;
@@ -177,7 +138,7 @@ function selectChapter(){
     archify.guidedViews.showAll({updateUrl:false});
     return;
   }
-  const view=cases[selected][shift][3];
+  const view=cases[selected][shift][2];
   if(archify.guidedViews.active()!==view){
     archify.guidedViews.activate(view,{updateUrl:false});
     archify.guidedViews.settleHandoff('overview');
@@ -188,19 +149,11 @@ function render(){
   const night=shift==='night';
   get('greeting-title').textContent=night?'Khách gọi vào → IVR phát lời chào đêm':'Khách gọi vào → IVR phát lời chào ngày';
   get('day-handoff').hidden=night;
-  const showM04=!night&&selected===0;
-  get('m04').hidden=!showM04;
-  get('m04-link').hidden=!showM04;
   const item=cases[selected];
-  get('test').hidden=!item;
   if(item){
-    const [title, explanation, check, , guide]=item[shift];
+    const [title, explanation]=item[shift];
     get('outcome').textContent=title;
     get('explanation').textContent=explanation;
-    get('test-input').textContent=item.input;
-    get('test-evidence').textContent='Ghi giờ gọi, lựa chọn theo lượt và kết quả nghe được. Lấy mã cuộc gọi để đối chiếu.';
-    get('test-check').textContent=check;
-    get('guide-link').href='../#guide-'+guide;
   }else{
     get('outcome').textContent=night?'Menu ban đêm':'Menu ban ngày';
     get('explanation').textContent=night?'2 chuyển nhóm bác sĩ tiêm chủng. Chọn 1, 3 hoặc 4 thì nghe thông báo dịch vụ ban ngày.':'1 Thuốc · 2 Vaccine · 3 Lab · 4 CSKH';
@@ -232,10 +185,6 @@ Object.values(frames).forEach(frame=>frame.addEventListener('load',()=>{
 }));
 expand.addEventListener('click',()=>setExpanded(!viewer.classList.contains('is-expanded')));
 document.addEventListener('keydown',onEscape);
-if(location.hash==='#m04'){
-  casePicker.selectedIndex=1;
-  selected=0;
-}
 render();
 </script>
 </body>
