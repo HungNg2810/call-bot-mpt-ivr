@@ -103,8 +103,8 @@ marker path{fill:var(--line)}
 <tbody>
 <tr><td>Khách bấm phím</td><td>Chuyển máy theo phím.</td><td>Giữ nguyên. Bấm ở lượt nào cũng lấy theo phím.</td></tr>
 <tr><td>Khách im lặng</td><td>Hết lời chào 15 giây mà chưa bấm thì tính miss call LC.</td><td>Chốt "Khách hàng không tương tác", chuyển máy về nhánh 1.</td></tr>
-<tr><td>Khách nói</td><td>Không nhận giọng nói.</td><td>Bot nhận diện. Độ tin cậy từ 0,9 thì chuyển theo intent; thấp hơn thì nhắc lại một lần.</td></tr>
-<tr><td>Bot vẫn không hiểu</td><td>Không có bước này.</td><td>Chốt "Không nhận diện được", chuyển máy về nhánh 1.</td></tr>
+<tr><td>Khách nói</td><td>Không nhận giọng nói.</td><td>IVR dò từ hoặc chữ số tương ứng với lựa chọn 1–4. Không khớp ở lượt 1 thì hỏi lại một lần.</td></tr>
+<tr><td>Lượt 2 vẫn không khớp</td><td>Không có bước này.</td><td>Chốt "Không nhận diện được", chuyển máy về nhánh 1.</td></tr>
 </tbody></table></div></div>
 <div class="tg" role="group" aria-label="Giao diện"><button type="button" data-t="light" aria-pressed="true">Sáng</button><button type="button" data-t="dark" aria-pressed="false">Tối</button></div></div>
 <div class="tabs" role="tablist" aria-label="Luồng">
@@ -159,7 +159,7 @@ marker path{fill:var(--line)}
 
 <div class="sc" data-k="tobe" role="group" aria-label="Tình huống To-Be"></div><p class="out" data-o="tobe" aria-live="polite"></p>
 <p><a id="tobe-guide-link" href="#guide" hidden>Xem cách test và đối soát tình huống này</a></p>
-<svg id="svg-tobe" viewBox="0 0 920 1340" role="img" aria-label="Luồng IVR: bấm phím thì chốt theo phím; im lặng thì fallback về nhánh 1; nói mà bot chưa hiểu thì IVR nhắc lại một lần, vẫn chưa hiểu thì fallback về nhánh 1.">
+<svg id="svg-tobe" viewBox="0 0 920 1340" role="img" aria-label="Luồng IVR ngày: nhận phím 1–4 hoặc từ và số tương ứng. Im lặng lượt đầu chuyển về nhánh 1. Nếu lời nói không khớp, IVR hỏi lại một lần rồi chuyển về nhánh 1 nếu vẫn không khớp.">
 <defs><marker id="arT" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>
 <g data-n="start">
 <ellipse cx="450" cy="42" rx="92" ry="22" class="term"/>
@@ -184,8 +184,8 @@ marker path{fill:var(--line)}
 </g>
 <g data-n="gu1">
 <polygon points="450,546.0 590.0,596 450,646.0 310.0,596" class="gate"/>
-<text x="450" y="592.0" class="lbl" text-anchor="middle">Bot hiểu ý khách?</text>
-<text x="450" y="608.0" class="sub" text-anchor="middle">độ tin cậy từ 0,9 trở lên</text>
+<text x="450" y="592.0" class="lbl" text-anchor="middle">Khớp lựa chọn menu?</text>
+<text x="450" y="608.0" class="sub" text-anchor="middle">từ hoặc số 1–4</text>
 </g>
 <g data-n="rep">
 <rect x="300.0" y="680.0" width="300" height="52" rx="9" class="step"/>
@@ -201,8 +201,8 @@ marker path{fill:var(--line)}
 </g>
 <g data-n="gu2">
 <polygon points="450,986.0 590.0,1036 450,1086.0 310.0,1036" class="gate"/>
-<text x="450" y="1032.0" class="lbl" text-anchor="middle">Bot hiểu ý khách?</text>
-<text x="450" y="1048.0" class="sub" text-anchor="middle">độ tin cậy từ 0,9 trở lên</text>
+<text x="450" y="1032.0" class="lbl" text-anchor="middle">Khớp lựa chọn menu?</text>
+<text x="450" y="1048.0" class="sub" text-anchor="middle">từ hoặc số 1–4</text>
 </g>
 <g data-n="unrec">
 <rect x="300.0" y="1154.0" width="300" height="52" rx="9" class="res"/>
@@ -215,7 +215,7 @@ marker path{fill:var(--line)}
 </g>
 <g data-n="i1">
 <rect x="680.0" y="568.0" width="180" height="56" rx="9" class="res"/>
-<text x="770" y="600.0" class="lbl" text-anchor="middle">Chốt intent lượt 1</text>
+<text x="770" y="600.0" class="lbl" text-anchor="middle">Chốt lựa chọn lượt 1</text>
 </g>
 <g data-n="k2">
 <rect x="680.0" y="868.0" width="180" height="56" rx="9" class="res"/>
@@ -224,7 +224,7 @@ marker path{fill:var(--line)}
 </g>
 <g data-n="i2">
 <rect x="680.0" y="1008.0" width="180" height="56" rx="9" class="res"/>
-<text x="770" y="1040.0" class="lbl" text-anchor="middle">Chốt intent lượt 2</text>
+<text x="770" y="1040.0" class="lbl" text-anchor="middle">Chốt lựa chọn lượt 2</text>
 </g>
 <g data-n="sil">
 <rect x="40.0" y="426.0" width="180" height="60" rx="9" class="res"/>
@@ -238,8 +238,8 @@ marker path{fill:var(--line)}
 </g>
 <g data-n="go">
 <rect x="670.0" y="1260.0" width="200" height="60" rx="9" class="go"/>
-<text x="770" y="1286.0" class="lbl" text-anchor="middle">Chuyển máy theo intent</text>
-<text x="770" y="1302.0" class="sub" text-anchor="middle">Phím 1, 2, 3, 4</text>
+<text x="770" y="1286.0" class="lbl" text-anchor="middle">Chuyển theo lựa chọn</text>
+<text x="770" y="1302.0" class="sub" text-anchor="middle">Nhánh 1, 2, 3, 4</text>
 </g>
 <polyline points="450,64 450,96" class="edge" marker-end="url(#arT)" data-e="e1"/>
 <polyline points="450,152 450,184" class="edge" marker-end="url(#arT)" data-e="e2"/>
@@ -353,7 +353,7 @@ marker path{fill:var(--line)}
 </main>
 <script>
 (function(){
-var SC={"asis": [{"n": "Bấm phím", "seq": ["as", "a1", "am", "a2", "ag", "ayes", "ak", "ago_e", "ago"], "out": "Khách bấm phím trong 15 giây, chốt theo phím và chuyển máy theo phím."}, {"n": "Không bấm phím", "seq": ["as", "a1", "am", "a2", "ag", "ano", "amiss"], "out": "Hết lời chào 15 giây mà khách chưa bấm: tính miss call LC."}], "tobe": [{"n": "Bấm phím ngay", "seq": ["start", "e1", "menu", "e2", "r1", "e3", "gk1", "ek1", "k1", "bk1", "bb1", "bb2", "bb3", "bb4", "go"], "out": "Khách bấm phím ở lượt 1, lấy theo phím và chuyển máy theo phím."}, {"n": "Im lặng", "seq": ["start", "e1", "menu", "e2", "r1", "e3", "gk1", "e4", "gs", "esil", "sil", "esf", "fb"], "out": "Khách không bấm, không nói: chốt \"Khách hàng không tương tác\", chuyển máy về nhánh 1."}, {"n": "Nói, bot hiểu ngay", "seq": ["start", "e1", "menu", "e2", "r1", "e3", "gk1", "e4", "gs", "e5", "gu1", "ei1", "i1", "bi1", "bb2", "bb3", "bb4", "go"], "out": "Bot hiểu ở lượt 1 (độ tin cậy từ 0,9), chuyển máy theo intent."}, {"n": "Nói chưa rõ, nhắc lại rồi hiểu", "seq": ["start", "e1", "menu", "e2", "r1", "e3", "gk1", "e4", "gs", "e5", "gu1", "e6", "rep", "e7", "r2", "e8", "gk2", "e9", "gu2", "ei2", "i2", "bi2", "bb4", "go"], "out": "Lượt 1 độ tin cậy dưới 0,9 nên IVR nhắc lại. Lượt 2 bot hiểu, chuyển máy theo intent."}, {"n": "Nói chưa rõ cả hai lượt", "seq": ["start", "e1", "menu", "e2", "r1", "e3", "gk1", "e4", "gs", "e5", "gu1", "e6", "rep", "e7", "r2", "e8", "gk2", "e9", "gu2", "e10", "unrec", "euf", "fb"], "out": "Lượt 2 bot vẫn chưa hiểu: chốt \"Không nhận diện được\", chuyển máy về nhánh 1."}, {"n": "Bấm phím ở lượt 2", "seq": ["start", "e1", "menu", "e2", "r1", "e3", "gk1", "e4", "gs", "e5", "gu1", "e6", "rep", "e7", "r2", "e8", "gk2", "ek2", "k2", "bk2", "bb3", "bb4", "go"], "out": "Sau khi IVR nhắc lại, khách bấm phím ở lượt 2: lấy theo phím, chuyển máy theo phím."}]};
+var SC={"asis": [{"n": "Bấm phím", "seq": ["as", "a1", "am", "a2", "ag", "ayes", "ak", "ago_e", "ago"], "out": "Khách bấm phím trong 15 giây, chốt theo phím và chuyển máy theo phím."}, {"n": "Không bấm phím", "seq": ["as", "a1", "am", "a2", "ag", "ano", "amiss"], "out": "Hết lời chào 15 giây mà khách chưa bấm: tính miss call LC."}], "tobe": [{"n": "Bấm phím ngay", "seq": ["start", "e1", "menu", "e2", "r1", "e3", "gk1", "ek1", "k1", "bk1", "bb1", "bb2", "bb3", "bb4", "go"], "out": "Khách bấm phím ở lượt 1, lấy theo phím và chuyển máy theo phím."}, {"n": "Im lặng", "seq": ["start", "e1", "menu", "e2", "r1", "e3", "gk1", "e4", "gs", "esil", "sil", "esf", "fb"], "out": "Khách không bấm, không nói: chốt \"Khách hàng không tương tác\", chuyển máy về nhánh 1."}, {"n": "Nói khớp menu ngay", "seq": ["start", "e1", "menu", "e2", "r1", "e3", "gk1", "e4", "gs", "e5", "gu1", "ei1", "i1", "bi1", "bb2", "bb3", "bb4", "go"], "out": "Ví dụ khách nói \"hai\" ở lượt 1, IVR khớp lựa chọn 2 và chuyển Vaccine."}, {"n": "Nói khớp menu sau khi hỏi lại", "seq": ["start", "e1", "menu", "e2", "r1", "e3", "gk1", "e4", "gs", "e5", "gu1", "e6", "rep", "e7", "r2", "e8", "gk2", "e9", "gu2", "ei2", "i2", "bi2", "bb4", "go"], "out": "Lượt 1 không khớp nên IVR hỏi lại. Lượt 2 khách nói \"ba\", IVR chuyển Lab."}, {"n": "Nói không khớp cả hai lượt", "seq": ["start", "e1", "menu", "e2", "r1", "e3", "gk1", "e4", "gs", "e5", "gu1", "e6", "rep", "e7", "r2", "e8", "gk2", "e9", "gu2", "e10", "unrec", "euf", "fb"], "out": "Lượt 2 vẫn không khớp: chốt \"Không nhận diện được\", chuyển máy về nhánh 1."}, {"n": "Bấm phím ở lượt 2", "seq": ["start", "e1", "menu", "e2", "r1", "e3", "gk1", "e4", "gs", "e5", "gu1", "e6", "rep", "e7", "r2", "e8", "gk2", "ek2", "k2", "bk2", "bb3", "bb4", "go"], "out": "Sau khi IVR nhắc lại, khách bấm phím ở lượt 2: lấy theo phím, chuyển máy theo phím."}]};
 var r=document.documentElement,bs=document.querySelectorAll('.tg button');
 function set(t){r.setAttribute('data-theme',t);bs.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.t===t?'true':'false')});}
 var t='light';try{var v=localStorage.getItem('ivr-theme');if(v==='dark'||v==='light')t=v;}catch(e){}

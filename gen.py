@@ -37,19 +37,19 @@ rect(cx,124,470,56,[L('IVR phát lời chào và menu'),S('Phím 1 Tư vấn & �
 rect(cx,206,300,44,[L('Khách phản hồi lượt 1')],i='r1')
 diamond(cx,316,280,100,[L('Khách có bấm phím?')],i='gk1')
 diamond(cx,456,280,100,[L('Khách có nói?')],i='gs')
-diamond(cx,596,280,100,[L('Bot hiểu ý khách?'),S('độ tin cậy từ 0,9 trở lên')],i='gu1')
+diamond(cx,596,280,100,[L('Khớp lựa chọn menu?'),S('từ hoặc số 1–4')],i='gu1')
 rect(cx,706,300,52,[L('IVR nhắc lại (lượt 2)')],i='rep')
 rect(cx,786,300,44,[L('Khách phản hồi lượt 2')],i='r2')
 diamond(cx,896,280,100,[L('Khách có bấm phím?')],i='gk2')
-diamond(cx,1036,280,100,[L('Bot hiểu ý khách?'),S('độ tin cậy từ 0,9 trở lên')],i='gu2')
+diamond(cx,1036,280,100,[L('Khớp lựa chọn menu?'),S('từ hoặc số 1–4')],i='gu2')
 rect(cx,1180,300,52,[L('Chốt: Không nhận diện được')],'res',i='unrec')
 rect(RX,316,180,56,[L('Chốt theo phím bấm'),S('Phím 1, 2, 3 hoặc 4')],'res',i='k1')
-rect(RX,596,180,56,[L('Chốt intent lượt 1')],'res',i='i1')
+rect(RX,596,180,56,[L('Chốt lựa chọn lượt 1')],'res',i='i1')
 rect(RX,896,180,56,[L('Chốt theo phím bấm'),S('Phím 1, 2, 3 hoặc 4')],'res',i='k2')
-rect(RX,1036,180,56,[L('Chốt intent lượt 2')],'res',i='i2')
+rect(RX,1036,180,56,[L('Chốt lựa chọn lượt 2')],'res',i='i2')
 rect(LX,456,180,60,[L('Chốt: Khách hàng'),L('không tương tác')],'res',i='sil')
 rect(LX,1180,180,60,[L('Chuyển máy về nhánh 1'),S('Tư vấn & Đặt thuốc')],'fb',i='fb')
-rect(RX,1290,200,60,[L('Chuyển máy theo intent'),S('Phím 1, 2, 3, 4')],'go',i='go')
+rect(RX,1290,200,60,[L('Chuyển theo lựa chọn'),S('Nhánh 1, 2, 3, 4')],'go',i='go')
 # spine edges
 line([(cx,64),(cx,96)],e='e1'); line([(cx,152),(cx,184)],e='e2'); line([(cx,228),(cx,266)],e='e3')
 line([(cx,366),(cx,406)],e='e4'); line([(cx,506),(cx,546)],e='e5'); line([(cx,646),(cx,680)],e='e6')
@@ -100,9 +100,9 @@ SCN={
  'tobe':[
   {'n':'Bấm phím ngay','seq':HEAD+['ek1','k1','bk1','bb1','bb2','bb3','bb4','go'],'out':'Khách bấm phím ở lượt 1, lấy theo phím và chuyển máy theo phím.'},
   {'n':'Im lặng','seq':HEAD+['e4','gs','esil','sil','esf','fb'],'out':'Khách không bấm, không nói: chốt "Khách hàng không tương tác", chuyển máy về nhánh 1.'},
-  {'n':'Nói, bot hiểu ngay','seq':HEAD+['e4','gs','e5','gu1','ei1','i1','bi1','bb2','bb3','bb4','go'],'out':'Bot hiểu ở lượt 1 (độ tin cậy từ 0,9), chuyển máy theo intent.'},
-  {'n':'Nói chưa rõ, nhắc lại rồi hiểu','seq':HEAD+['e4','gs','e5','gu1','e6','rep','e7','r2','e8','gk2','e9','gu2','ei2','i2','bi2','bb4','go'],'out':'Lượt 1 độ tin cậy dưới 0,9 nên IVR nhắc lại. Lượt 2 bot hiểu, chuyển máy theo intent.'},
-  {'n':'Nói chưa rõ cả hai lượt','seq':HEAD+['e4','gs','e5','gu1','e6','rep','e7','r2','e8','gk2','e9','gu2','e10','unrec','euf','fb'],'out':'Lượt 2 bot vẫn chưa hiểu: chốt "Không nhận diện được", chuyển máy về nhánh 1.'},
+  {'n':'Nói khớp menu ngay','seq':HEAD+['e4','gs','e5','gu1','ei1','i1','bi1','bb2','bb3','bb4','go'],'out':'Ví dụ khách nói "hai" ở lượt 1, IVR khớp lựa chọn 2 và chuyển Vaccine.'},
+  {'n':'Nói khớp menu sau khi hỏi lại','seq':HEAD+['e4','gs','e5','gu1','e6','rep','e7','r2','e8','gk2','e9','gu2','ei2','i2','bi2','bb4','go'],'out':'Lượt 1 không khớp nên IVR hỏi lại. Lượt 2 khách nói "ba", IVR chuyển Lab.'},
+  {'n':'Nói không khớp cả hai lượt','seq':HEAD+['e4','gs','e5','gu1','e6','rep','e7','r2','e8','gk2','e9','gu2','e10','unrec','euf','fb'],'out':'Lượt 2 vẫn không khớp: chốt "Không nhận diện được", chuyển máy về nhánh 1.'},
   {'n':'Bấm phím ở lượt 2','seq':HEAD+['e4','gs','e5','gu1','e6','rep','e7','r2','e8','gk2','ek2','k2','bk2','bb3','bb4','go'],'out':'Sau khi IVR nhắc lại, khách bấm phím ở lượt 2: lấy theo phím, chuyển máy theo phím.'}]}
 JS = r'''<script>
 (function(){
@@ -277,8 +277,8 @@ marker path{{fill:var(--line)}}
 <tbody>
 <tr><td>Khách bấm phím</td><td>Chuyển máy theo phím.</td><td>Giữ nguyên. Bấm ở lượt nào cũng lấy theo phím.</td></tr>
 <tr><td>Khách im lặng</td><td>Hết lời chào 15 giây mà chưa bấm thì tính miss call LC.</td><td>Chốt "Khách hàng không tương tác", chuyển máy về nhánh 1.</td></tr>
-<tr><td>Khách nói</td><td>Không nhận giọng nói.</td><td>Bot nhận diện. Độ tin cậy từ 0,9 thì chuyển theo intent; thấp hơn thì nhắc lại một lần.</td></tr>
-<tr><td>Bot vẫn không hiểu</td><td>Không có bước này.</td><td>Chốt "Không nhận diện được", chuyển máy về nhánh 1.</td></tr>
+<tr><td>Khách nói</td><td>Không nhận giọng nói.</td><td>IVR dò từ hoặc chữ số tương ứng với lựa chọn 1–4. Không khớp ở lượt 1 thì hỏi lại một lần.</td></tr>
+<tr><td>Lượt 2 vẫn không khớp</td><td>Không có bước này.</td><td>Chốt "Không nhận diện được", chuyển máy về nhánh 1.</td></tr>
 </tbody></table></div></div>
 <div class="tg" role="group" aria-label="Giao diện"><button type="button" data-t="light" aria-pressed="true">Sáng</button><button type="button" data-t="dark" aria-pressed="false">Tối</button></div></div>
 <div class="tabs" role="tablist" aria-label="Luồng">
@@ -298,7 +298,7 @@ marker path{{fill:var(--line)}}
 
 <div class="sc" data-k="tobe" role="group" aria-label="Tình huống To-Be"></div><p class="out" data-o="tobe" aria-live="polite"></p>
 <p><a id="tobe-guide-link" href="#guide" hidden>Xem cách test và đối soát tình huống này</a></p>
-<svg id="svg-tobe" viewBox="0 0 920 1340" role="img" aria-label="Luồng IVR: bấm phím thì chốt theo phím; im lặng thì fallback về nhánh 1; nói mà bot chưa hiểu thì IVR nhắc lại một lần, vẫn chưa hiểu thì fallback về nhánh 1.">
+<svg id="svg-tobe" viewBox="0 0 920 1340" role="img" aria-label="Luồng IVR ngày: nhận phím 1–4 hoặc từ và số tương ứng. Im lặng lượt đầu chuyển về nhánh 1. Nếu lời nói không khớp, IVR hỏi lại một lần rồi chuyển về nhánh 1 nếu vẫn không khớp.">
 <defs><marker id="arT" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>
 {svg}
 </svg>
