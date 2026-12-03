@@ -89,6 +89,9 @@ line([(cx,300),(cx,368)],e='ano'); lab(cx+22,336,'Không','yn no',e='ano')
 line([(RX,278),(RX,370)],e='ago_e')
 svg_asis='\n'.join(out)
 import json
+from pathlib import Path
+
+guide = Path(__file__).with_name('guide.html').read_text(encoding='utf-8')
 HEAD=['start','e1','menu','e2','r1','e3','gk1']
 SCN={
  'asis':[
@@ -109,10 +112,32 @@ function set(t){r.setAttribute('data-theme',t);bs.forEach(function(b){b.setAttri
 var t='light';try{var v=localStorage.getItem('ivr-theme');if(v==='dark'||v==='light')t=v;}catch(e){}
 set(t);
 bs.forEach(function(b){b.addEventListener('click',function(){set(b.dataset.t);try{localStorage.setItem('ivr-theme',b.dataset.t);}catch(e){}});});
-var tabs=document.querySelectorAll('.tabs button');
-function show(p){tabs.forEach(function(b){b.setAttribute('aria-selected',b.dataset.p===p?'true':'false')});['asis','tobe'].forEach(function(k){document.getElementById('p-'+k).hidden=(k!==p);});try{history.replaceState(null,'','#'+p);}catch(e){}}
-tabs.forEach(function(b){b.addEventListener('click',function(){show(b.dataset.p);});});
-var h=(location.hash||'').slice(1);if(h==='tobe')show('tobe');
+var tabs=Array.from(document.querySelectorAll('.tabs button'));
+function showTab(){
+  var hash=location.hash.slice(1);
+  var section=hash.startsWith('guide-')?document.getElementById(hash):null;
+  var panel=section?'guide':hash;
+  if(!tabs.some(function(tab){return tab.dataset.p===panel;}))panel='asis';
+  tabs.forEach(function(tab){
+    var selected=tab.dataset.p===panel;
+    tab.setAttribute('aria-selected',String(selected));
+    tab.tabIndex=selected?0:-1;
+    document.getElementById('p-'+tab.dataset.p).hidden=!selected;
+  });
+  if(section){section.focus({preventScroll:true});section.scrollIntoView();}
+}
+tabs.forEach(function(tab,index){
+  tab.addEventListener('click',function(){location.hash=tab.dataset.p;});
+  tab.addEventListener('keydown',function(event){
+    var next={ArrowLeft:(index+tabs.length-1)%tabs.length,ArrowRight:(index+1)%tabs.length,Home:0,End:tabs.length-1}[event.key];
+    if(next===undefined)return;
+    event.preventDefault();
+    tabs[next].focus();
+    tabs[next].click();
+  });
+});
+window.addEventListener('hashchange',showTab);
+showTab();
 var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 var timers={};
 function clear(k){(timers[k]||[]).forEach(clearTimeout);timers[k]=[];var sv=document.getElementById('svg-'+k);sv.classList.remove('dim');sv.querySelectorAll('.on').forEach(function(n){n.classList.remove('on');});}
@@ -125,6 +150,12 @@ function play(k,i){
     timers[k].push(setTimeout(function(){mark(sv,id);},j*260));
   });
   var done=function(){out.textContent=it.out;};
+  if(k==='tobe'){
+    var cases=['day-key','day-silence','day-speech','day-retry','day-fallback','day-retry'];
+    var link=document.getElementById('tobe-guide-link');
+    link.href='#guide-'+cases[i];
+    link.hidden=false;
+  }
   if(calm)done();else timers[k].push(setTimeout(done,it.seq.length*260));
 }
 Object.keys(SC).forEach(function(k){
@@ -132,7 +163,7 @@ Object.keys(SC).forEach(function(k){
   out.textContent='Chọn một tình huống để xem cuộc gọi đi qua những bước nào.';
   var all=document.createElement('button');all.type='button';all.textContent='Toàn bộ luồng';all.setAttribute('aria-pressed','true');box.appendChild(all);
   var btns=[all];
-  all.addEventListener('click',function(){clear(k);btns.forEach(function(b){b.setAttribute('aria-pressed',b===all?'true':'false');});out.textContent='Chọn một tình huống để xem cuộc gọi đi qua những bước nào.';});
+  all.addEventListener('click',function(){clear(k);btns.forEach(function(b){b.setAttribute('aria-pressed',b===all?'true':'false');});out.textContent='Chọn một tình huống để xem cuộc gọi đi qua những bước nào.';if(k==='tobe')document.getElementById('tobe-guide-link').hidden=true;});
   SC[k].forEach(function(it,i){
     var b=document.createElement('button');b.type='button';b.textContent=it.n;b.setAttribute('aria-pressed','false');box.appendChild(b);btns.push(b);
     b.addEventListener('click',function(){btns.forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});play(k,i);});
@@ -225,6 +256,16 @@ marker path{{fill:var(--line)}}
 .note li{{margin:4px 0;font-size:14px}}
 .note.ask{{border-left:4px solid var(--fb-s)}}
 .note.src{{border-left:4px solid var(--res-s)}}
+.tabs{{flex-wrap:wrap}}
+#p-guide a,#tobe-guide-link{{color:var(--acc)}}
+#p-guide h2{{margin-top:30px}}
+#p-guide h3{{margin-bottom:4px}}
+#p-guide p{{max-width:80ch}}
+#p-guide [id]{{scroll-margin-top:16px}}
+#p-guide [tabindex]:focus-visible{{outline:2px solid var(--acc);outline-offset:4px}}
+.guide-card{{background:var(--card);border:1px solid var(--card-s);border-radius:12px;padding:0 16px 8px;margin:12px 0}}
+.guide-callout{{border-left:4px solid var(--acc);padding:8px 14px;background:var(--card)}}
+@media(max-width:560px){{.top{{flex-wrap:wrap;margin-bottom:12px}}}}
 </style>
 </head>
 <body>
@@ -241,8 +282,9 @@ marker path{{fill:var(--line)}}
 </tbody></table></div></div>
 <div class="tg" role="group" aria-label="Giao diện"><button type="button" data-t="light" aria-pressed="true">Sáng</button><button type="button" data-t="dark" aria-pressed="false">Tối</button></div></div>
 <div class="tabs" role="tablist" aria-label="Luồng">
-<button type="button" role="tab" id="tab-asis" data-p="asis" aria-selected="true">As-Is: khách tự bấm phím</button>
-<button type="button" role="tab" id="tab-tobe" data-p="tobe" aria-selected="false">To-Be: Voice Bot</button>
+<button type="button" role="tab" id="tab-asis" data-p="asis" aria-controls="p-asis" aria-selected="true">As-Is: khách tự bấm phím</button>
+<button type="button" role="tab" id="tab-tobe" data-p="tobe" aria-controls="p-tobe" aria-selected="false" tabindex="-1">To-Be: Voice Bot</button>
+<button type="button" role="tab" id="tab-guide" data-p="guide" aria-controls="p-guide" aria-selected="false" tabindex="-1">User Guide</button>
 </div>
 <figure id="p-asis" role="tabpanel" aria-labelledby="tab-asis">
 <div class="sc" data-k="asis" role="group" aria-label="Tình huống As-Is"></div><p class="out" data-o="asis" aria-live="polite"></p>
@@ -255,12 +297,14 @@ marker path{{fill:var(--line)}}
 <figure id="p-tobe" role="tabpanel" aria-labelledby="tab-tobe" hidden>
 
 <div class="sc" data-k="tobe" role="group" aria-label="Tình huống To-Be"></div><p class="out" data-o="tobe" aria-live="polite"></p>
+<p><a id="tobe-guide-link" href="#guide" hidden>Xem cách test và đối soát tình huống này</a></p>
 <svg id="svg-tobe" viewBox="0 0 920 1340" role="img" aria-label="Luồng IVR: bấm phím thì chốt theo phím; im lặng thì fallback về nhánh 1; nói mà bot chưa hiểu thì IVR nhắc lại một lần, vẫn chưa hiểu thì fallback về nhánh 1.">
 <defs><marker id="arT" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>
 {svg}
 </svg>
 <figcaption>Nét đứt đỏ là đường chuyển về nhánh 1 (Tư vấn & Đặt thuốc).</figcaption>
 </figure>
+{guide}
 </main>
 {JS.replace('__SC__',json.dumps(SCN,ensure_ascii=False))}</body>
 </html>'''
