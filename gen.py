@@ -1,7 +1,7 @@
 import html
 def esc(s): return html.escape(s, quote=False)
 out=[]
-MARK='arT'
+MARK='arA'
 def gopen(i): return f'<g data-n="{i}">' if i else '<g>'
 def text(cx,cy,lines,cls='lbl',sub=None):
     n=len(lines); lh=16
@@ -31,52 +31,6 @@ def lab(x,y,t,cls='yn',e=None):
     out.append(f'<text x="{x}" y="{y}" class="{cls}" text-anchor="middle"{d}>{esc(t)}</text>')
 L=lambda t:(t,'lbl'); S=lambda t:(t,'sub')
 cx=450; LX=130; RX=770
-# nodes (To-Be)
-ell(cx,42,92,22,[L('Khách gọi hotline')],i='start')
-rect(cx,124,470,56,[L('IVR phát lời chào và menu'),S('Phím 1 Tư vấn & Đặt thuốc · 2 Tiêm chủng · 3 Xét nghiệm · 4 Góp ý')],i='menu')
-rect(cx,206,300,44,[L('Khách phản hồi lượt 1')],i='r1')
-diamond(cx,316,280,100,[L('Khách có bấm phím?')],i='gk1')
-diamond(cx,456,280,100,[L('Khách có nói?')],i='gs')
-diamond(cx,596,280,100,[L('Khớp lựa chọn menu?'),S('từ hoặc số 1–4')],i='gu1')
-rect(cx,706,300,52,[L('IVR nhắc lại (lượt 2)')],i='rep')
-rect(cx,786,300,44,[L('Khách phản hồi lượt 2')],i='r2')
-diamond(cx,896,280,100,[L('Khách có bấm phím?')],i='gk2')
-diamond(cx,1036,280,100,[L('Khớp lựa chọn menu?'),S('từ hoặc số 1–4')],i='gu2')
-rect(cx,1180,300,52,[L('Chốt: Không nhận diện được')],'res',i='unrec')
-rect(RX,316,180,56,[L('Chốt theo phím bấm'),S('Phím 1, 2, 3 hoặc 4')],'res',i='k1')
-rect(RX,596,180,56,[L('Chốt lựa chọn lượt 1')],'res',i='i1')
-rect(RX,896,180,56,[L('Chốt theo phím bấm'),S('Phím 1, 2, 3 hoặc 4')],'res',i='k2')
-rect(RX,1036,180,56,[L('Chốt lựa chọn lượt 2')],'res',i='i2')
-rect(LX,456,180,60,[L('Chốt: Khách hàng'),L('không tương tác')],'res',i='sil')
-rect(LX,1180,180,60,[L('Chuyển máy về nhánh 1'),S('Tư vấn & Đặt thuốc')],'fb',i='fb')
-rect(RX,1290,200,60,[L('Chuyển theo lựa chọn'),S('Nhánh 1, 2, 3, 4')],'go',i='go')
-# spine edges
-line([(cx,64),(cx,96)],e='e1'); line([(cx,152),(cx,184)],e='e2'); line([(cx,228),(cx,266)],e='e3')
-line([(cx,366),(cx,406)],e='e4'); line([(cx,506),(cx,546)],e='e5'); line([(cx,646),(cx,680)],e='e6')
-line([(cx,732),(cx,764)],e='e7'); line([(cx,808),(cx,846)],e='e8'); line([(cx,946),(cx,986)],e='e9')
-line([(cx,1086),(cx,1154)],e='e10')
-# branches right (Có)
-for y,k in ((316,'ek1'),(596,'ei1'),(896,'ek2'),(1036,'ei2')):
-    line([(cx+140,y),(RX-90,y)],e=k)
-    lab(cx+165,y-8,'Có',e=k)
-# Không down labels
-for y,k in ((316,'e4'),(596,'e6'),(896,'e9'),(1036,'e10')):
-    lab(cx+22,y+66,'Không','yn no',e=k)
-lab(cx+22,456+66,'Có','yn',e='e5')
-# D2 left = Không
-line([(cx-140,456),(LX+90,456)],e='esil'); lab(cx-165,448,'Không','yn no',e='esil')
-# left vertical S -> F, U -> F
-line([(LX,486),(LX,1150)],'edge fbline',e='esf'); line([(cx-150,1180),(LX+90,1180)],'edge fbline',e='euf')
-# bus
-for y,k in ((316,'bk1'),(596,'bi1'),(896,'bk2'),(1036,'bi2')):
-    line([(RX+90,y),(890,y)],'edge',False,e=k)
-line([(890,316),(890,596)],'edge',False,e='bb1'); line([(890,596),(890,896)],'edge',False,e='bb2')
-line([(890,896),(890,1036)],'edge',False,e='bb3'); line([(890,1036),(890,1290),(RX+100,1290)],e='bb4')
-for y in (596,896,1036):
-    out.append(f'<circle cx="890" cy="{y}" r="3.5" class="dot"/>')
-svg='\n'.join(out)
-out=[]
-MARK='arA'
 ell(cx,42,92,22,[L('Khách gọi hotline')],i='as')
 rect(cx,124,470,56,[L('IVR phát lời chào và menu'),S('Phím 1 Tư vấn & Đặt thuốc · 2 Tiêm chủng · 3 Xét nghiệm · 4 Góp ý')],i='am')
 diamond(cx,250,280,100,[L('Khách có bấm phím?'),S('trong 15 giây')],i='ag')
@@ -92,18 +46,10 @@ import json
 from pathlib import Path
 
 guide = Path(__file__).with_name('guide.html').read_text(encoding='utf-8')
-HEAD=['start','e1','menu','e2','r1','e3','gk1']
 SCN={
  'asis':[
   {'n':'Bấm phím','seq':['as','a1','am','a2','ag','ayes','ak','ago_e','ago'],'out':'Khách bấm phím trong 15 giây, chốt theo phím và chuyển máy theo phím.'},
-  {'n':'Không bấm phím','seq':['as','a1','am','a2','ag','ano','amiss'],'out':'Hết lời chào 15 giây mà khách chưa bấm: tính miss call LC.'}],
- 'tobe':[
-  {'n':'Bấm phím ngay','seq':HEAD+['ek1','k1','bk1','bb1','bb2','bb3','bb4','go'],'out':'Khách bấm phím ở lượt 1, lấy theo phím và chuyển máy theo phím.'},
-  {'n':'Im lặng','seq':HEAD+['e4','gs','esil','sil','esf','fb'],'out':'Khách không bấm, không nói: chốt "Khách hàng không tương tác", chuyển máy về nhánh 1.'},
-  {'n':'Nói khớp menu ngay','seq':HEAD+['e4','gs','e5','gu1','ei1','i1','bi1','bb2','bb3','bb4','go'],'out':'Ví dụ khách nói "hai" ở lượt 1, IVR khớp lựa chọn 2 và chuyển Vaccine.'},
-  {'n':'Nói khớp menu sau khi hỏi lại','seq':HEAD+['e4','gs','e5','gu1','e6','rep','e7','r2','e8','gk2','e9','gu2','ei2','i2','bi2','bb4','go'],'out':'Lượt 1 không khớp nên IVR hỏi lại. Lượt 2 khách nói "ba", IVR chuyển Lab.'},
-  {'n':'Nói không khớp cả hai lượt','seq':HEAD+['e4','gs','e5','gu1','e6','rep','e7','r2','e8','gk2','e9','gu2','e10','unrec','euf','fb'],'out':'Lượt 2 vẫn không khớp: chốt "Không nhận diện được", chuyển máy về nhánh 1.'},
-  {'n':'Bấm phím ở lượt 2','seq':HEAD+['e4','gs','e5','gu1','e6','rep','e7','r2','e8','gk2','ek2','k2','bk2','bb3','bb4','go'],'out':'Sau khi IVR nhắc lại, khách bấm phím ở lượt 2: lấy theo phím, chuyển máy theo phím.'}]}
+  {'n':'Không bấm phím','seq':['as','a1','am','a2','ag','ano','amiss'],'out':'Hết lời chào 15 giây mà khách chưa bấm: tính miss call LC.'}]}
 JS = r'''<script>
 (function(){
 var SC=__SC__;
@@ -138,6 +84,16 @@ tabs.forEach(function(tab,index){
 });
 window.addEventListener('hashchange',showTab);
 showTab();
+var shifts=document.querySelectorAll('[data-shift]');
+shifts.forEach(function(button){
+  button.addEventListener('click',function(){
+    shifts.forEach(function(option){
+      var selected=option===button;
+      option.setAttribute('aria-pressed',String(selected));
+      document.getElementById(option.getAttribute('aria-controls')).hidden=!selected;
+    });
+  });
+});
 var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 var timers={};
 function clear(k){(timers[k]||[]).forEach(clearTimeout);timers[k]=[];var sv=document.getElementById('svg-'+k);sv.classList.remove('dim');sv.querySelectorAll('.on').forEach(function(n){n.classList.remove('on');});}
@@ -150,12 +106,6 @@ function play(k,i){
     timers[k].push(setTimeout(function(){mark(sv,id);},j*260));
   });
   var done=function(){out.textContent=it.out;};
-  if(k==='tobe'){
-    var cases=['day-key','day-silence','day-speech','day-retry','day-fallback','day-retry'];
-    var link=document.getElementById('tobe-guide-link');
-    link.href='#guide-'+cases[i];
-    link.hidden=false;
-  }
   if(calm)done();else timers[k].push(setTimeout(done,it.seq.length*260));
 }
 Object.keys(SC).forEach(function(k){
@@ -163,7 +113,7 @@ Object.keys(SC).forEach(function(k){
   out.textContent='Chọn một tình huống để xem cuộc gọi đi qua những bước nào.';
   var all=document.createElement('button');all.type='button';all.textContent='Toàn bộ luồng';all.setAttribute('aria-pressed','true');box.appendChild(all);
   var btns=[all];
-  all.addEventListener('click',function(){clear(k);btns.forEach(function(b){b.setAttribute('aria-pressed',b===all?'true':'false');});out.textContent='Chọn một tình huống để xem cuộc gọi đi qua những bước nào.';if(k==='tobe')document.getElementById('tobe-guide-link').hidden=true;});
+  all.addEventListener('click',function(){clear(k);btns.forEach(function(b){b.setAttribute('aria-pressed',b===all?'true':'false');});out.textContent='Chọn một tình huống để xem cuộc gọi đi qua những bước nào.';});
   SC[k].forEach(function(it,i){
     var b=document.createElement('button');b.type='button';b.textContent=it.n;b.setAttribute('aria-pressed','false');box.appendChild(b);btns.push(b);
     b.addEventListener('click',function(){btns.forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});play(k,i);});
@@ -246,8 +196,6 @@ figcaption{{color:var(--muted);font-size:14px;margin-top:8px;padding:0 4px}}
 .yn{{font:700 12px var(--font);fill:var(--go-s)}}
 .yn.no{{fill:var(--fb-s)}}
 .edge{{fill:none;stroke:var(--line);stroke-width:1.6;stroke-linejoin:round}}
-.fbline{{stroke:var(--fb-s);stroke-dasharray:5 4}}
-.dot{{fill:var(--line)}}
 marker path{{fill:var(--line)}}
 .notes{{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:18px}}
 .note{{background:var(--card);border:1px solid var(--card-s);border-radius:12px;padding:14px 16px}}
@@ -257,7 +205,11 @@ marker path{{fill:var(--line)}}
 .note.ask{{border-left:4px solid var(--fb-s)}}
 .note.src{{border-left:4px solid var(--res-s)}}
 .tabs{{flex-wrap:wrap}}
-#p-guide a,#tobe-guide-link{{color:var(--acc)}}
+#p-guide a,#p-tobe a{{color:var(--acc)}}
+.archify-panel{{margin-top:12px}}
+.archify-links{{display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px}}
+.archify-panel iframe{{display:block;width:100%;height:clamp(700px, 88vh, 960px);margin:12px 0;border:1px solid var(--card-s);border-radius:14px;background:var(--card)}}
+.case-links ul{{display:flex;flex-wrap:wrap;gap:6px 24px}}
 #p-guide h2{{margin-top:30px}}
 #p-guide h3{{margin-bottom:4px}}
 #p-guide p{{max-width:80ch}}
@@ -273,12 +225,12 @@ marker path{{fill:var(--line)}}
 <div class="top"><div><h1>Luồng IVR của Callbot</h1>
 <p class="lead">Một cuộc gọi vào hotline Long Châu 1800 6928 đi qua những bước nào khi khách bấm phím (As-Is) và khi có Voice Bot (To-Be). Hai luồng khác nhau ở bốn tình huống:</p>
 <div class="cmp"><table>
-<thead><tr><th>Tình huống</th><th>As-Is</th><th>To-Be</th></tr></thead>
+<thead><tr><th>Tình huống</th><th>As-Is</th><th>To-Be ban ngày</th></tr></thead>
 <tbody>
-<tr><td>Khách bấm phím</td><td>Chuyển máy theo phím.</td><td>Giữ nguyên. Bấm ở lượt nào cũng lấy theo phím.</td></tr>
-<tr><td>Khách im lặng</td><td>Hết lời chào 15 giây mà chưa bấm thì tính miss call LC.</td><td>Chốt "Khách hàng không tương tác", chuyển máy về nhánh 1.</td></tr>
+<tr><td>Khách bấm phím</td><td>Chuyển máy theo phím.</td><td>Phím 1–4 chuyển theo lựa chọn. Phím khác ở lượt đầu dẫn tới bước hỏi lại.</td></tr>
+<tr><td>Khách im lặng lượt 1</td><td>Hết lời chào 15 giây mà chưa bấm thì tính miss call LC.</td><td>Ghi Silence và chuyển về Thuốc ngay.</td></tr>
 <tr><td>Khách nói</td><td>Không nhận giọng nói.</td><td>IVR dò từ hoặc chữ số tương ứng với lựa chọn 1–4. Không khớp ở lượt 1 thì hỏi lại một lần.</td></tr>
-<tr><td>Lượt 2 vẫn không khớp</td><td>Không có bước này.</td><td>Chốt "Không nhận diện được", chuyển máy về nhánh 1.</td></tr>
+<tr><td>Lượt 2 sai hoặc im lặng</td><td>Không có bước này.</td><td>Ghi Unrecognized hoặc Silence và chuyển về Thuốc.</td></tr>
 </tbody></table></div></div>
 <div class="tg" role="group" aria-label="Giao diện"><button type="button" data-t="light" aria-pressed="true">Sáng</button><button type="button" data-t="dark" aria-pressed="false">Tối</button></div></div>
 <div class="tabs" role="tablist" aria-label="Luồng">
@@ -294,16 +246,30 @@ marker path{{fill:var(--line)}}
 </svg>
 <figcaption>Luồng hiện tại của tổng đài bấm phím. Khách không bấm phím sau khi hết lời chào 15 giây thì tính miss call LC.</figcaption>
 </figure>
-<figure id="p-tobe" role="tabpanel" aria-labelledby="tab-tobe" hidden>
-
-<div class="sc" data-k="tobe" role="group" aria-label="Tình huống To-Be"></div><p class="out" data-o="tobe" aria-live="polite"></p>
-<p><a id="tobe-guide-link" href="#guide" hidden>Xem cách test và đối soát tình huống này</a></p>
-<svg id="svg-tobe" viewBox="0 0 920 1340" role="img" aria-label="Luồng IVR ngày: nhận phím 1–4 hoặc từ và số tương ứng. Im lặng lượt đầu chuyển về nhánh 1. Nếu lời nói không khớp, IVR hỏi lại một lần rồi chuyển về nhánh 1 nếu vẫn không khớp.">
-<defs><marker id="arT" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>
-{svg}
-</svg>
-<figcaption>Nét đứt đỏ là đường chuyển về nhánh 1 (Tư vấn & Đặt thuốc).</figcaption>
-</figure>
+<section id="p-tobe" role="tabpanel" aria-labelledby="tab-tobe" hidden>
+<div class="sc" role="group" aria-label="Chọn khung giờ To-Be">
+<button type="button" data-shift="day" aria-controls="tobe-day" aria-pressed="true">Ngày · 08:00 đến trước 22:00</button>
+<button type="button" data-shift="night" aria-controls="tobe-night" aria-pressed="false">Đêm · 22:00 đến trước 08:00 hôm sau</button>
+</div>
+<section class="archify-panel" id="tobe-day" aria-label="Luồng ngày">
+<div class="archify-links"><a href="archify/callbot-archify-ngay.html" target="_blank" rel="noopener">Mở sơ đồ ngày toàn màn hình</a><a href="#guide-day">Hướng dẫn kiểm luồng ngày</a></div>
+<iframe src="archify/callbot-archify-ngay.html" title="Sơ đồ tương tác Callbot ban ngày" loading="lazy" allowfullscreen></iframe>
+<nav class="case-links" aria-label="Ca test ban ngày">
+<ul>
+<li><a href="#guide-day-key">Bấm phím ngay</a></li>
+<li><a href="#guide-day-silence">Im lặng lượt 1</a></li>
+<li><a href="#guide-day-speech">Nói khớp menu</a></li>
+<li><a href="#guide-day-retry">Nói ở lượt 2</a></li>
+<li><a href="#guide-day-retry">Bấm phím ở lượt 2</a></li>
+<li><a href="#guide-day-fallback">Sai hoặc im lặng lượt 2</a></li>
+</ul>
+</nav>
+</section>
+<section class="archify-panel" id="tobe-night" aria-label="Luồng đêm" hidden>
+<div class="archify-links"><a href="archify/callbot-archify-dem.html" target="_blank" rel="noopener">Mở sơ đồ đêm toàn màn hình</a><a href="#guide-night">Hướng dẫn kiểm luồng đêm</a></div>
+<iframe src="archify/callbot-archify-dem.html" title="Sơ đồ tương tác Callbot ban đêm" loading="lazy" allowfullscreen></iframe>
+</section>
+</section>
 {guide}
 </main>
 {JS.replace('__SC__',json.dumps(SCN,ensure_ascii=False))}</body>

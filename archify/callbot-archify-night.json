@@ -1,0 +1,212 @@
+{
+  "schema_version": 1,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Callbot ban đêm · 22:00 đến trước 08:00 hôm sau",
+    "quality_profile": "showcase",
+    "viewBox": [760, 480],
+    "views": [
+      {
+        "id": "chon-ngay",
+        "label": "Chọn 2",
+        "focus": [
+          "luot-mot",
+          "chuyen-som"
+        ],
+        "note": "Nói “hai” hoặc bấm 2 để chuyển nhóm bác sĩ tiêm chủng."
+      },
+      {
+        "id": "im-lang-ngay",
+        "label": "Im lặng",
+        "focus": [
+          "luot-mot",
+          "im-lang-dau"
+        ],
+        "note": "IVR kết thúc ngay sau khi ghi Im lặng."
+      },
+      {
+        "id": "hoi-lai-dung",
+        "label": "Hỏi lại, chọn 2",
+        "focus": [
+          "luot-mot",
+          "luot-hai",
+          "chuyen-sau"
+        ],
+        "note": "Lượt đầu không hợp lệ. Chọn 2 ở lượt hai để chuyển bác sĩ tiêm chủng."
+      },
+      {
+        "id": "hoi-lai-sai",
+        "label": "Hỏi lại vẫn sai",
+        "focus": [
+          "luot-mot",
+          "luot-hai",
+          "ket-thuc-luot-hai"
+        ],
+        "note": "IVR phát thông báo rồi kết thúc."
+      },
+      {
+        "id": "dich-vu-ban-ngay",
+        "label": "Chọn 1, 3 hoặc 4",
+        "focus": [
+          "luot-mot",
+          "luot-hai",
+          "ngoai-gio-dau",
+          "ngoai-gio-sau"
+        ],
+        "note": "Ở cả hai lượt, IVR thông báo các nhóm dịch vụ ban ngày rồi kết thúc."
+      }
+    ]
+  },
+  "lanes": [
+    {
+      "id": "chuyen",
+      "label": "Chuyển máy"
+    },
+    {
+      "id": "ivr",
+      "label": "Khách tương tác với IVR"
+    },
+    {
+      "id": "khac",
+      "label": "Kết thúc",
+      "variant": "exception"
+    }
+  ],
+  "mainPath": [
+    "luot-mot",
+    "luot-hai"
+  ],
+  "nodes": [
+    {
+      "id": "luot-mot",
+      "lane": "ivr",
+      "col": 1,
+      "type": "frontend",
+      "label": "Lời chào và lượt 1",
+      "sublabel": "Nhận phím và giọng nói",
+      "width": 172
+    },
+    {
+      "id": "luot-hai",
+      "lane": "ivr",
+      "col": 4,
+      "type": "frontend",
+      "label": "Hỏi lại và nhận lượt 2",
+      "sublabel": "IVR chỉ hỏi lại một lần",
+      "width": 172
+    },
+    {
+      "id": "chuyen-som",
+      "lane": "chuyen",
+      "col": 1,
+      "type": "backend",
+      "label": "Bác sĩ tiêm chủng",
+      "sublabel": "Phát thông báo rồi chuyển",
+      "width": 172
+    },
+    {
+      "id": "chuyen-sau",
+      "lane": "chuyen",
+      "col": 4,
+      "type": "backend",
+      "label": "Bác sĩ tiêm chủng",
+      "sublabel": "Phát thông báo rồi chuyển",
+      "width": 172
+    },
+    {
+      "id": "im-lang-dau",
+      "lane": "khac",
+      "col": 1,
+      "type": "external",
+      "label": "Kết thúc ngay",
+      "sublabel": "Status: Im lặng",
+      "width": 148
+    },
+    {
+      "id": "ket-thuc-luot-hai",
+      "lane": "khac",
+      "col": 4,
+      "type": "external",
+      "label": "Thông báo rồi ngắt",
+      "sublabel": "Im lặng hoặc thao tác khác",
+      "width": 142
+    },
+    {
+      "id": "ngoai-gio-dau",
+      "lane": "khac",
+      "col": 0,
+      "type": "external",
+      "label": "Thông báo",
+      "sublabel": "Rồi kết thúc",
+      "width": 88
+    },
+    {
+      "id": "ngoai-gio-sau",
+      "lane": "khac",
+      "col": 5,
+      "type": "external",
+      "label": "Thông báo",
+      "sublabel": "Rồi kết thúc",
+      "width": 88
+    }
+  ],
+  "edges": [
+    {
+      "id": "hoi-lai",
+      "from": "luot-mot",
+      "to": "luot-hai",
+      "label": "Phím khác / nói sai",
+      "role": "main"
+    },
+    {
+      "id": "khop-mot",
+      "from": "luot-mot",
+      "to": "chuyen-som",
+      "label": "Khớp 2",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "khop-hai",
+      "from": "luot-hai",
+      "to": "chuyen-sau",
+      "label": "Khớp 2",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "im-lang",
+      "from": "luot-mot",
+      "to": "im-lang-dau",
+      "label": "Im lặng lượt 1",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "role": "branch"
+    },
+    {
+      "id": "khong-khop",
+      "from": "luot-hai",
+      "to": "ket-thuc-luot-hai",
+      "label": "Sai hoặc im lặng",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "role": "branch"
+    },
+    {
+      "id": "dich-vu-dau",
+      "from": "luot-mot",
+      "to": "ngoai-gio-dau",
+      "label": "Khớp 1, 3, 4",
+      "fromSide": "left",
+      "toSide": "top"
+    },
+    {
+      "id": "dich-vu-sau",
+      "from": "luot-hai",
+      "to": "ngoai-gio-sau",
+      "label": "Khớp 1, 3, 4",
+      "fromSide": "right",
+      "toSide": "top"
+    }
+  ]
+}
