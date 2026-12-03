@@ -83,9 +83,18 @@ marker path{fill:var(--line)}
 .tabs{flex-wrap:wrap}
 #p-guide a,#p-tobe a{color:var(--acc)}
 .archify-panel{margin-top:12px}
+.archify-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.archify-toolbar .sc{margin:0}
+.archify-actions button{font:600 13px var(--font);color:var(--ink);background:var(--card);border:1px solid var(--card-s);border-radius:9px;padding:7px 12px;cursor:pointer}
+.archify-actions button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .archify-links{display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px}
 .archify-panel iframe{display:block;width:100%;height:clamp(700px, 88vh, 960px);margin:12px 0;border:1px solid var(--card-s);border-radius:14px;background:var(--card)}
 .case-links ul{display:flex;flex-wrap:wrap;gap:6px 24px}
+.diagram-expanded{overflow:hidden}
+#archify-viewer.is-expanded{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;padding:12px;background:var(--bg)}
+.is-expanded .archify-panel{display:flex;min-height:0;flex:1}
+.is-expanded .archify-panel iframe{height:auto;min-width:0;flex:1;margin:0}
+.is-expanded .archify-links,.is-expanded .case-links{display:none}
 #p-guide h2{margin-top:30px}
 #p-guide h3{margin-bottom:4px}
 #p-guide p{max-width:80ch}
@@ -158,13 +167,20 @@ marker path{fill:var(--line)}
 <figcaption>Luồng hiện tại của tổng đài bấm phím. Khách không bấm phím sau khi hết lời chào 15 giây thì tính miss call LC.</figcaption>
 </figure>
 <section id="p-tobe" role="tabpanel" aria-labelledby="tab-tobe" hidden>
+<div id="archify-viewer" aria-label="Sơ đồ To-Be">
+<div class="archify-toolbar">
 <div class="sc" role="group" aria-label="Chọn khung giờ To-Be">
 <button type="button" data-shift="day" aria-controls="tobe-day" aria-pressed="true">Ngày · 08:00 đến trước 22:00</button>
 <button type="button" data-shift="night" aria-controls="tobe-night" aria-pressed="false">Đêm · 22:00 đến trước 08:00 hôm sau</button>
 </div>
+<div class="archify-actions">
+<button type="button" id="archify-expand">Phóng to sơ đồ</button>
+<button type="button" id="archify-close" hidden>Thu nhỏ · Esc</button>
+</div>
+</div>
 <section class="archify-panel" id="tobe-day" aria-label="Luồng ngày">
-<div class="archify-links"><a href="archify/callbot-archify-ngay.html" target="_blank" rel="noopener">Mở sơ đồ ngày toàn màn hình</a><a href="#guide-day">Hướng dẫn kiểm luồng ngày</a></div>
-<iframe src="archify/callbot-archify-ngay.html" title="Sơ đồ tương tác Callbot ban ngày" loading="lazy" allowfullscreen></iframe>
+<div class="archify-links"><a href="#guide-day">Hướng dẫn kiểm luồng ngày</a></div>
+<iframe data-src="archify/callbot-archify-ngay.html" title="Sơ đồ tương tác Callbot ban ngày" allowfullscreen></iframe>
 <nav class="case-links" aria-label="Ca test ban ngày">
 <ul>
 <li><a href="#guide-day-key">Bấm phím ngay</a></li>
@@ -177,9 +193,10 @@ marker path{fill:var(--line)}
 </nav>
 </section>
 <section class="archify-panel" id="tobe-night" aria-label="Luồng đêm" hidden>
-<div class="archify-links"><a href="archify/callbot-archify-dem.html" target="_blank" rel="noopener">Mở sơ đồ đêm toàn màn hình</a><a href="#guide-night">Hướng dẫn kiểm luồng đêm</a></div>
-<iframe src="archify/callbot-archify-dem.html" title="Sơ đồ tương tác Callbot ban đêm" loading="lazy" allowfullscreen></iframe>
+<div class="archify-links"><a href="#guide-night">Hướng dẫn kiểm luồng đêm</a></div>
+<iframe data-src="archify/callbot-archify-dem.html" title="Sơ đồ tương tác Callbot ban đêm" allowfullscreen></iframe>
 </section>
+</div>
 </section>
 <section id="p-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
 <h2>User Guide cho BU E-commerce</h2>
@@ -259,11 +276,54 @@ var t='light';try{var v=localStorage.getItem('ivr-theme');if(v==='dark'||v==='li
 set(t);
 bs.forEach(function(b){b.addEventListener('click',function(){set(b.dataset.t);try{localStorage.setItem('ivr-theme',b.dataset.t);}catch(e){}});});
 var tabs=Array.from(document.querySelectorAll('.tabs button'));
+var viewer=document.getElementById('archify-viewer');
+var expand=document.getElementById('archify-expand');
+var close=document.getElementById('archify-close');
+var frames=viewer.querySelectorAll('iframe[data-src]');
+var background=Array.from(document.querySelector('main').children).filter(function(child){return child.id!=='p-tobe';});
+function setExpanded(expanded){
+  viewer.classList.toggle('is-expanded',expanded);
+  document.body.classList.toggle('diagram-expanded',expanded);
+  expand.hidden=expanded;
+  close.hidden=!expanded;
+  background.forEach(function(element){element.inert=expanded;});
+  if(expanded){
+    viewer.setAttribute('role','dialog');
+    viewer.setAttribute('aria-modal','true');
+    close.focus();
+  }else{
+    viewer.removeAttribute('role');
+    viewer.removeAttribute('aria-modal');
+    expand.focus({preventScroll:true});
+  }
+}
+function closeOnEscape(event){
+  if(event.key==='Escape'&&viewer.classList.contains('is-expanded')){
+    event.preventDefault();
+    event.stopPropagation();
+    setExpanded(false);
+  }
+}
+expand.addEventListener('click',function(){setExpanded(true);});
+close.addEventListener('click',function(){setExpanded(false);});
+document.addEventListener('keydown',closeOnEscape);
+frames.forEach(function(frame){
+  frame.addEventListener('load',function(){
+    try{frame.contentDocument?.addEventListener('keydown',closeOnEscape,true);}catch(e){}
+  });
+});
 function showTab(){
   var hash=location.hash.slice(1);
   var section=hash.startsWith('guide-')?document.getElementById(hash):null;
   var panel=section?'guide':hash;
   if(!tabs.some(function(tab){return tab.dataset.p===panel;}))panel='asis';
+  if(panel==='tobe'){
+    frames.forEach(function(frame){
+      if(!frame.hasAttribute('src'))frame.src=frame.dataset.src;
+    });
+  }else if(viewer.classList.contains('is-expanded')){
+    setExpanded(false);
+  }
   tabs.forEach(function(tab){
     var selected=tab.dataset.p===panel;
     tab.setAttribute('aria-selected',String(selected));
