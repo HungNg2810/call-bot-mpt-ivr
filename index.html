@@ -533,7 +533,7 @@ svg.flow [data-e].on .edge-pill-txt{fill:var(--brand)}
     <div class="stage-head">
       <div class="stage-meta">
         <h2 class="stage-title">IVR bấm phím · Luồng đang vận hành (As-Is)</h2>
-        <p class="stage-sub">Chỉ nhận phím bấm 1–4 trong 15 giây kể từ lúc khách gọi vào. Không nhận giọng nói, không có lượt hỏi lại.</p>
+        <p class="stage-sub">Chỉ nhận phím bấm 1–4, không nhận giọng nói.</p>
       </div>
       <div class="sc-row">
         <div class="sc-pills" data-sc="asis" role="group" aria-label="Tình huống hiện tại"></div>
@@ -543,7 +543,7 @@ svg.flow [data-e].on .edge-pill-txt{fill:var(--brand)}
     </div>
     <div class="canvas-wrap" data-wrap="asis">
       <div class="canvas-inner" data-inner="asis">
-      <svg id="svg-asis" class="flow" viewBox="0 0 960 440" role="img" aria-label="Sơ đồ luồng IVR bấm phím hiện tại">
+      <svg id="svg-asis" class="flow" viewBox="0 0 960 600" role="img" aria-label="Sơ đồ luồng IVR bấm phím hiện tại">
         <defs>
           <marker id="ar-asis" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="var(--edge)"/></marker>
           <marker id="ar-asis-on" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="var(--brand)"/></marker>
@@ -553,10 +553,13 @@ svg.flow [data-e].on .edge-pill-txt{fill:var(--brand)}
         <text x="36" y="34" class="lane-title">01 / Cuộc gọi vào</text>
 
         <rect x="20" y="138" width="920" height="128" class="lane-rect"/>
-        <text x="36" y="158" class="lane-title">02 / Tổng đài IVR bấm phím (giới hạn 15 giây)</text>
+        <text x="36" y="158" class="lane-title">02 / Tổng đài IVR bấm phím</text>
 
         <rect x="20" y="284" width="920" height="142" class="lane-rect"/>
         <text x="36" y="304" class="lane-title">03 / Kết quả xử lý</text>
+
+        <rect x="20" y="444" width="920" height="140" class="lane-rect"/>
+        <text x="36" y="464" class="lane-title">04 / Sau khi chuyển máy</text>
 
         <!-- Edges -->
         <g data-e="a-start">
@@ -570,7 +573,18 @@ svg.flow [data-e].on .edge-pill-txt{fill:var(--brand)}
         <g data-e="a-no">
           <path d="M620,214 L700,214 L700,336" class="edge-path dashed" marker-end="url(#ar-asis)"/>
           <rect x="612" y="268" width="176" height="22" class="edge-pill-bg"/>
-          <text x="700" y="283" text-anchor="middle" class="edge-pill-txt end">Không bấm trong 15 giây</text>
+          <text x="700" y="283" text-anchor="middle" class="edge-pill-txt end">Không bấm, quá 15 giây</text>
+        </g>
+
+        <g data-e="a-th1e">
+          <path d="M260,406 L260,430 L330,430 L330,486" class="edge-path dashed" marker-end="url(#ar-asis)"/>
+          <rect x="252" y="448" width="156" height="22" class="edge-pill-bg"/>
+          <text x="330" y="463" text-anchor="middle" class="edge-pill-txt end">Không agent bắt máy</text>
+        </g>
+        <g data-e="a-th2e">
+          <path d="M260,406 L260,430 L600,430 L600,486" class="edge-path dashed" marker-end="url(#ar-asis)"/>
+          <rect x="530" y="448" width="140" height="22" class="edge-pill-bg"/>
+          <text x="600" y="463" text-anchor="middle" class="edge-pill-txt end">Tự ngắt từ 3 giây</text>
         </g>
 
         <!-- Nodes -->
@@ -591,9 +605,20 @@ svg.flow [data-e].on .edge-pill-txt{fill:var(--brand)}
         </g>
         <g data-n="a-miss" class="n-end">
           <rect x="590" y="336" width="220" height="70" class="node-rect"/>
-          <text x="700" y="366" text-anchor="middle" class="n-lbl">Ghi nhận cuộc gọi nhỡ</text>
-          <text x="700" y="385" text-anchor="middle" class="n-sub">Hết lời chào, khách chưa bấm</text>
+          <text x="700" y="366" text-anchor="middle" class="n-lbl">Tính miss call LC</text>
+          <text x="700" y="385" text-anchor="middle" class="n-sub">Quá 15 giây (hết lời chào) chưa bấm</text>
         </g>
+        <g data-n="a-th1" class="n-end">
+          <rect x="210" y="486" width="240" height="70" class="node-rect"/>
+          <text x="330" y="516" text-anchor="middle" class="n-lbl">Tính miss call cho line đó</text>
+          <text x="330" y="535" text-anchor="middle" class="n-sub">Đã chọn line, không agent nào bắt máy</text>
+        </g>
+        <g data-n="a-th2" class="n-end">
+          <rect x="480" y="486" width="240" height="70" class="node-rect"/>
+          <text x="600" y="516" text-anchor="middle" class="n-lbl">Tính miss call</text>
+          <text x="600" y="535" text-anchor="middle" class="n-sub">Vào line từ 3 giây trở lên rồi tự ngắt</text>
+        </g>
+        <text x="36" y="575" class="n-sub">Vào line dưới 3 giây rồi ngắt thì không tính miss call.</text>
       </svg>
       </div>
       <div class="canvas-dock" data-dock="asis" role="group" aria-label="Điều khiển sơ đồ">
@@ -609,7 +634,7 @@ svg.flow [data-e].on .edge-pill-txt{fill:var(--brand)}
       <div class="legend">
         <span class="lg-item"><span class="lg-sw ivr"></span>Bước IVR</span>
         <span class="lg-item"><span class="lg-sw ok"></span>Chuyển máy theo phím</span>
-        <span class="lg-item"><span class="lg-sw end"></span>Ghi nhận cuộc gọi nhỡ</span>
+        <span class="lg-item"><span class="lg-sw end"></span>Tính miss call LC</span>
       </div>
       <span>Rê chuột để xem chi tiết · Click ô để khóa nhánh · Esc để bỏ chọn</span>
     </div>
@@ -644,7 +669,7 @@ svg.flow [data-e].on .edge-pill-txt{fill:var(--brand)}
             </tr>
             <tr>
               <td>Im lặng ở lượt đầu</td>
-              <td>Hết 15 giây lời chào → ghi nhận <strong>cuộc gọi nhỡ</strong>.</td>
+              <td>Gọi vào quá 15 giây (hết lời chào) mà không bấm → tính <strong>miss call LC</strong>.</td>
               <td>Chuyển thẳng vào <strong>nhánh Thuốc</strong> (mặc định).</td>
             </tr>
             <tr>
@@ -711,12 +736,14 @@ svg.flow [data-e].on .edge-pill-txt{fill:var(--brand)}
 
     /* As-Is */
     'a-in':    { tag:'Bắt đầu', title:'Khách gọi vào 1800 6928', desc:'Luồng tổng đài bấm phím đang vận hành hiện tại.', sc:'all' },
-    'a-ivr':   { tag:'IVR bấm phím', title:'Phát lời chào & menu (15 giây)', desc:'Chỉ nhận phím bấm 1–4 trong 15 giây kể từ lúc gọi vào. Chưa hỗ trợ nhận diện giọng nói.', sc:'yes' },
+    'a-ivr':   { tag:'IVR bấm phím', title:'Phát lời chào & menu', desc:'Chỉ nhận phím bấm 1–4. Chưa hỗ trợ nhận diện giọng nói.', sc:'yes' },
     'a-ok':    { tag:'Chuyển máy', title:'Chuyển máy theo phím bấm', desc:'Khách bấm 1, 2, 3 hoặc 4 hợp lệ → chuyển thẳng tới nhóm tổng đài viên tương ứng.', sc:'yes' },
-    'a-miss':  { tag:'Cuộc gọi nhỡ', title:'Ghi nhận cuộc gọi nhỡ', desc:'Hết 15 giây lời chào mà khách chưa bấm phím → ngắt cuộc gọi và tính là cuộc gọi nhỡ.', sc:'no' },
+    'a-miss':  { tag:'Miss call', title:'Tính miss call LC', desc:'Khách gọi vào quá 15 giây (hết lời chào) mà không bấm phím → tính là miss call LC, theo rule miss call của tổng đài bấm phím.', sc:'no' },
     'a-start': { tag:'Luồng chính', title:'Vào lời chào bấm phím', desc:'Khách nghe lời chào và hướng dẫn bấm phím 1–4.', sc:'all' },
-    'a-yes':   { tag:'Có bấm phím', title:'Bấm phím 1–4 trong 15 giây', desc:'Hệ thống ghi nhận phím bấm và chuyển máy theo lựa chọn.', sc:'yes' },
-    'a-no':    { tag:'Hết thời gian', title:'Không bấm phím trong 15 giây', desc:'Không có lượt hỏi lại và không chuyển mặc định → ghi nhận cuộc gọi nhỡ.', sc:'no' }
+    'a-yes':   { tag:'Có bấm phím', title:'Bấm phím 1–4', desc:'Hệ thống ghi nhận phím bấm và chuyển máy theo lựa chọn.', sc:'yes' },
+    'a-no':    { tag:'Không bấm', title:'Không bấm phím, quá 15 giây', desc:'Quá 15 giây (hết lời chào) mà không bấm phím → tính miss call LC.', sc:'no' },
+    'a-th1':   { tag:'Miss call', title:'Có chọn line, không agent bắt máy', desc:'Khách gọi vào, có chọn line và không có agent nào bắt máy → tính miss call cho line đó.', sc:'miss' },
+    'a-th2':   { tag:'Miss call', title:'Vào line rồi tự ngắt', desc:'Khách chọn line, vào line từ 3 giây trở lên và tự ngắt máy → tính miss call. Vào line dưới 3 giây thì không tính.', sc:'miss' }
   };
 
   var SCENARIOS = {
@@ -736,9 +763,10 @@ svg.flow [data-e].on .edge-pill-txt{fill:var(--brand)}
       { id:'end2', label:'Lượt 2 không khớp / im lặng', nodes:['n-in','n-t1','n-t2','n-r-end2'], edges:['n-start','n-retry','n-end2'], text:'Sau khi hỏi lại mà khách vẫn không khớp, im lặng hoặc chọn 1, 3, 4 → Tổng đài phát thông báo rồi kết thúc cuộc gọi.' }
     ],
     asis: [
-      { id:'all', label:'Toàn bộ luồng', nodes:[], edges:[], text:'Luồng IVR bấm phím hiện tại chỉ nhận phím 1–4 trong 15 giây kể từ lúc khách gọi vào, chưa hỗ trợ giọng nói.' },
-      { id:'yes', label:'Bấm phím 1–4', nodes:['a-in','a-ivr','a-ok'], edges:['a-start','a-yes'], text:'Khách bấm phím 1, 2, 3 hoặc 4 trong vòng 15 giây → Tổng đài ghi nhận và chuyển máy theo phím.' },
-      { id:'no', label:'Không bấm phím', nodes:['a-in','a-ivr','a-miss'], edges:['a-start','a-no'], text:'Hết lời chào 15 giây mà khách chưa bấm phím → Hệ thống kết thúc và ghi nhận cuộc gọi nhỡ.' }
+      { id:'all', label:'Toàn bộ luồng', nodes:[], edges:[], text:'Luồng IVR bấm phím hiện tại chỉ nhận phím 1–4, chưa hỗ trợ giọng nói.' },
+      { id:'yes', label:'Bấm phím 1–4', nodes:['a-in','a-ivr','a-ok'], edges:['a-start','a-yes'], text:'Khách bấm phím 1, 2, 3 hoặc 4 → Tổng đài ghi nhận và chuyển máy theo phím.' },
+      { id:'no', label:'Không bấm phím', nodes:['a-in','a-ivr','a-miss'], edges:['a-start','a-no'], text:'Gọi vào quá 15 giây (hết lời chào) mà khách chưa bấm phím → tính miss call LC.' },
+      { id:'miss', label:'Chuyển máy rồi miss call', nodes:['a-in','a-ivr','a-ok','a-th1','a-th2'], edges:['a-start','a-yes','a-th1e','a-th2e'], text:'Khách đã chọn line nhưng không agent nào bắt máy, hoặc vào line từ 3 giây trở lên rồi tự ngắt → tính miss call. Vào line dưới 3 giây thì không tính.' }
     ]
   };
 
